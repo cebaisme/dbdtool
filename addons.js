@@ -3001,16 +3001,16 @@ window.ADDONS = {
     img: "./images/addons/pustuladust.png",
     killer: "The Blight",
   },
-  "Shredded Notes": {
-    zh: "筆記碎片",
-    score: 5,
+  "Adrenaline Vial": {
+    zh: "腎上腺素瓶",
+    score: 3,
     aliases: ["代幣", "恢復時間減少0.33秒", "直線", "迷因配件", "綠配"],
     img: "./images/addons/shreddednotes.png",
     killer: "The Blight",
   },
-  "Adrenaline Vial": {
-    zh: "腎上腺素瓶",
-    score: 3,
+  "Shredded Notes": {
+    zh: "筆記碎片",
+    score: 5,
     aliases: ["2個", "20度", "55%", "5%", "藍配"],
     img: "./images/addons/adrenalinevial.png",
     killer: "The Blight",
