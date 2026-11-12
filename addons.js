@@ -3256,7 +3256,7 @@ window.ADDONS = {
   "Memento Blades": {
     zh: "紀念飛刀",
     score: 2,
-    aliases: ["投擲間隔減少10%", "白配"],
+    aliases: ["輔助配件", "準心", "白配"],
     img: "./images/addons/mementoblades.png",
     killer: "The Trickster",
   },
