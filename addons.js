@@ -297,7 +297,7 @@ window.ADDONS = {
   "Counterweight": {
     zh: "配重",
     score: 1,
-    aliases: ["迷因配件", "白配", "垃圾"],
+    aliases: ["白配"],
     img: "./images/addons/counterweight.png",
     killer: "The Hillbilly",
   },
@@ -3001,18 +3001,18 @@ window.ADDONS = {
     img: "./images/addons/pustuladust.png",
     killer: "The Blight",
   },
-  "Adrenaline Vial": {
-    zh: "腎上腺素瓶",
-    score: 3,
-    aliases: ["2個", "20度", "55%", "5%", "直線", "迷因配件", "綠配"],
-    img: "./images/addons/shreddednotes.png",
-    killer: "The Blight",
-  },
   "Shredded Notes": {
     zh: "筆記碎片",
     score: 5,
     aliases: ["代幣", "恢復時間減少0.33秒", "藍配"],
     img: "./images/addons/adrenalinevial.png",
+    killer: "The Blight",
+  },
+  "Adrenaline Vial": {
+    zh: "腎上腺素瓶",
+    score: 3,
+    aliases: ["2個", "20度", "55%", "5%", "直線", "迷因配件", "綠配"],
+    img: "./images/addons/shreddednotes.png",
     killer: "The Blight",
   },
   "Blighted Crow": {
@@ -6179,7 +6179,6 @@ window.ADDONS = {
 
 
 
-
   // 傑森
 
 
@@ -6331,7 +6330,6 @@ window.ADDONS = {
 
 
 
-
   "Heretic's Mark": {
     zh: "異端標記",
     score: 2,
@@ -6461,15 +6459,162 @@ window.ADDONS = {
   "Mirror of the Creators": {
     zh: "造物主之鏡",
     score: 1,
-    aliases: ["迷因配件", "神聖之光", "光柱", "反射", "障礙物", "2次", "0.4秒", "紅配", "垃圾"],
+    aliases: ["迷因配件", "神聖之光", "光柱", "反射", "障礙物", "2次", "0.4秒", "紅配"],
     img: "./images/addons/mirrorofthecreators.png",
     killer: "The Judgment",
   },
   "Obsidian Feather": {
     zh: "黑曜石羽毛",
     score: 1,
-    aliases: ["迷因配件", "神聖之光", "光柱", "自動施放", "無法取消", "移動速度", "100%", "操控時間", "25%", "恢復", "10%", "30%", "紅配", "垃圾"],
+    aliases: ["迷因配件", "神聖之光", "光柱", "自動施放", "無法取消", "移動速度", "100%", "操控時間", "25%", "恢復", "10%", "30%", "紅配"],
     img: "./images/addons/obsidianfeather.png",
     killer: "The Judgment",
+  },
+
+
+
+  // 劊樂小丑
+
+
+  
+  "Mike's Phone": {
+    zh: "麥克的手機",
+    score: 1,
+    aliases: ["白配", "Mike's Phone", "玩具", "發電機", "退修", "倒退", "進度", "5%"],
+    img: "./images/addons/mikesphone.png",
+    killer: "The Terrifier",
+  },
+  "Blackened Heart": {
+    zh: "轉黑之心",
+    score: 2,
+    aliases: ["白配", "Blackened Heart", "嘲諷", "玩具", "擊倒", "致命度", "致命點數", "額外1點", "黑化心臟"],
+    img: "./images/addons/blackenedheart.png",
+    killer: "The Terrifier",
+  },
+  "Allie's Scalp": {
+    zh: "艾利的頭皮",
+    score: 3,
+    aliases: ["白配", "Allie's Scalp", "折磨", "普攻", "普通攻擊", "擊倒", "驚恐", "恐懼", "每場一次"],
+    img: "./images/addons/alliesscalp.png",
+    killer: "The Terrifier",
+  },
+  "Bottle of Bleach": {
+    zh: "一瓶漂白水",
+    score: 3,
+    aliases: ["白配", "Bottle of Bleach", "折磨", "衰減", "消退", "減慢", "15%", "漂白水"],
+    img: "./images/addons/bottleofbleach.png",
+    killer: "The Terrifier",
+  },
+  "Shiny Tricycle": {
+    zh: "閃亮的三輪車",
+    score: 1,
+    aliases: ["藍配", "Shiny Tricycle", "單車喇叭", "自行車喇叭", "喇叭", "偵測", "探測", "多人", "顯示位置", "其他倖存者", "8秒", "折磨", "玩具袋", "保底喇叭", "閃亮三輪"],
+    img: "./images/addons/shinytricycle.png",
+    killer: "The Terrifier",
+  },
+  "Bloodstained Bullet": {
+    zh: "血跡斑斑的子彈",
+    score: 1,
+    aliases: ["藍配", "Bloodstained Bullet", "手槍", "射擊", "命中", "16公尺", "16米", "加速", "敏捷", "10%", "10秒", "折磨", "玩具袋", "保底手槍"],
+    img: "./images/addons/bloodstainedbullet.png",
+    killer: "The Terrifier",
+  },
+  "Burnt Wings": {
+    zh: "燒過的翅膀",
+    score: 3,
+    aliases: ["藍配", "Burnt Wings", "火焰", "火焰噴射器", "噴火器", "持續時間", "延長", "5秒", "折磨", "玩具袋", "保底噴火器", "燃盡翅膀"],
+    img: "./images/addons/burntwings.png",
+    killer: "The Terrifier",
+  },
+  "Brooke's Pustule": {
+    zh: "布魯克的膿包",
+    score: 2,
+    aliases: ["藍配", "Brooke's Pustule", "酸瓶", "酸液", "酸池", "範圍", "大小", "飛行距離", "100%", "6公尺", "6米", "折磨", "玩具袋", "保底酸瓶"],
+    img: "./images/addons/brookspustule.png",
+    killer: "The Terrifier",
+  },
+  "Sienna's Flesh": {
+    zh: "尚恩娜的血肉",
+    score: 3,
+    aliases: ["藍配", "Sienna's Flesh", "連枷", "鏈枷", "攻擊範圍", "距離", "20%", "折磨", "玩具袋", "保底連枷", "西耶娜的血肉"],
+    img: "./images/addons/siennasflesh.png",
+    killer: "The Terrifier",
+  },
+  "Emily": {
+    zh: "艾蜜莉",
+    score: 3,
+    aliases: ["綠配", "Emily", "玩具袋", "固定順序", "順序", "單車喇叭", "自行車喇叭", "喇叭", "手槍", "火焰噴射器", "噴火器", "連枷", "鏈枷", "酸瓶", "艾米麗"],
+    img: "./images/addons/emily.png",
+    killer: "The Terrifier",
+  },
+  "Victoria's Eye": {
+    zh: "維多利亞的眼睛",
+    score: 3,
+    aliases: ["綠配", "Victoria's Eye", "酸瓶", "火焰噴射器", "噴火器", "命中", "氣場", "透視", "5秒"],
+    img: "./images/addons/victoriaseye.png",
+    killer: "The Terrifier",
+  },
+  "Candy Head Bowl": {
+    zh: "糖果頭型碗",
+    score: 4,
+    aliases: ["綠配", "Candy Head Bowl", "單車喇叭", "自行車喇叭", "喇叭", "偵測", "探測", "玩具袋", "重置冷卻", "冷卻", "糖果頭碗"],
+    img: "./images/addons/candyheadbowl.png",
+    killer: "The Terrifier",
+  },
+  "Dead Opossum": {
+    zh: "死亡負鼠",
+    score: 3,
+    aliases: ["綠配", "Dead Opossum", "手槍", "連枷", "鏈枷", "命中", "顯示位置", "其他倖存者", "24公尺", "24米", "3秒", "死負鼠"],
+    img: "./images/addons/deadopossum.png",
+    killer: "The Terrifier",
+  },
+  "Thornton Salt": {
+    zh: "桑頓鹽",
+    score: 3,
+    aliases: ["綠配", "Thornton Salt", "折磨", "重傷", "出血", "流血", "狀態效果", "殘留", "40秒"],
+    img: "./images/addons/thorntonsalt.png",
+    killer: "The Terrifier",
+  },
+  "Wacky Jacks": {
+    zh: "瘋狂傑克",
+    score: 5,
+    aliases: ["紫配", "Wacky Jacks", "致命度", "致命點數", "上限", "減少1點", "5點", "瘋狂杰克"],
+    img: "./images/addons/wackyjacks.png",
+    killer: "The Terrifier",
+  },
+  "Explosive Gift": {
+    zh: "爆破禮物",
+    score: 3,
+    aliases: ["紫配", "Explosive Gift", "玩具", "致命度", "致命點數", "滿級", "最大值", "恐懼範圍", "恐懼半徑", "心跳", "縮小", "12%", "爆炸禮物"],
+    img: "./images/addons/explosivegift.png",
+    killer: "The Terrifier",
+  },
+  "Jonathan's Skull": {
+    zh: "強納森的骷髏",
+    score: 5,
+    aliases: ["紫配", "Jonathan's Skull", "玩具", "傷害", "折磨", "代幣", "5層", "嘲諷", "消耗代幣", "氣場", "透視", "10公尺", "10米", "每層5公尺", "6秒", "喬納森的頭骨"],
+    img: "./images/addons/jonathansskull.png",
+    killer: "The Terrifier",
+  },
+  "Art Crispies": {
+    zh: "亞特的脆餅",
+    score: 4,
+    aliases: ["紫配", "Art Crispies", "折磨", "雙方", "加速", "敏捷", "5%", "15%", "5秒", "亞特脆餅"],
+    img: "./images/addons/artcrispies.png",
+    killer: "The Terrifier",
+  },
+  "The Ninth Circle": {
+    zh: "《第九圈》",
+    score: 3,
+    aliases: ["紅配", "The Ninth Circle", "嘲諷", "首次", "代幣", "4層", "大門通電", "出口大門", "開門戰", "玩具袋", "冷卻", "1秒", "第九圈"],
+    img: "./images/addons/theninthcircle.png",
+    killer: "The Terrifier",
+  },
+  "Duct Tape": {
+    zh: "布膠帶",
+    score: 5,
+    aliases: ["紅配", "Duct Tape", "玩具袋", "裝備玩具", "快速選擇", "0.5秒", "冷卻", "減少4秒"],
+    img: "./images/addons/ducttape.png",
+    killer: "The Terrifier",
   },
 };

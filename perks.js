@@ -51,14 +51,14 @@ window.PERKS = {
   "Scourge Hook: Monstrous Shrine": {
     zh: "禍害之鉤:鬼魔神龕",
     score: 4,
-    aliases: ["天災鉤子:鬼魔神龕", "天災鉤", "鬼魔神龕", "毀滅"],
+    aliases: ["天災鉤子:鬼魔神龕", "天災鉤", "鬼魔神龕", "毀滅", "地下室", "24公尺", "24米", "發電機", "退修", "200%", "30秒"],
     killer: "General",
     img: "./images/perks/scourgehookmonstrousshrine.png"
   },
   "Shattered Hope": {
     zh: "希望破滅",
     score: 0,
-    aliases: ["恩賜", "圖騰"],
+    aliases: ["恩賜", "圖騰", "破壞恩賜", "封鎖", "氣場", "20秒"],
     killer: "General",
     img: "./images/perks/shatteredhope.png"
   },
@@ -79,14 +79,14 @@ window.PERKS = {
   "Unrelenting": {
     zh: "不屈不饒",
     score: 2,
-    aliases: ["普通攻擊", "普攻"],
+    aliases: ["普通攻擊", "普攻", "揮空", "攻擊恢復", "40%", "10%"],
     killer: "General",
     img: "./images/perks/unrelenting.png"
   },
   "Whispers": {
     zh: "竊竊私語",
     score: 1,
-    aliases: ["切切私語", "惡靈低語"],
+    aliases: ["切切私語", "惡靈低語", "24公尺", "24米", "加速", "敏捷", "7%"],
     killer: "General",
     img: "./images/perks/whispers.png"
   },
@@ -99,7 +99,7 @@ window.PERKS = {
   },
   "Brutal Strength": {
     zh: "所向無敵",
-    score: 5,
+    score: 4,
     aliases: ["brutal strength", "快踹", "快踢", "破壞速度", "20%"],
     killer: "The Trapper",
     img: "./images/perks/brutalstrength.png"
@@ -184,14 +184,14 @@ window.PERKS = {
   "Play with Your Food": {
     zh: "不要玩兒食物",
     score: 5,
-    aliases: ["play with your food", "戲耍食物", "蜘蛛", "血祭品", "5%", "5層代幣", "看他們如何逃跑"],
+    aliases: ["play with your food", "戲耍食物", "蜘蛛", "血祭品", "5%", "3層代幣", "看他們如何逃跑"],
     killer: "The Shape",
     img: "./images/perks/playwithyourfood.png"
   },
   "Save the Best for Last": {
     zh: "把最好的留在最後",
     score: 4,
-    aliases: ["save the best for last", "快刀", "血祭品", "揮刀冷卻", "攻擊冷卻", "4%", "8層代幣", "代幣", "讓他們等"],
+    aliases: ["save the best for last", "快刀", "血祭品", "揮刀冷卻", "攻擊冷卻", "5%", "8層代幣", "代幣", "讓他們等"],
     killer: "The Shape",
     img: "./images/perks/savethebestforlast.png"
   },
@@ -219,7 +219,7 @@ window.PERKS = {
   "Monitor & Abuse": {
     zh: "監控與虐待",
     score: 1,
-    aliases: ["monitor & abuse", "行監坐守", "醫生眼", "恐懼範圍", "15公尺", "25公尺"],
+    aliases: ["monitor & abuse", "行監坐守", "醫生眼", "恐懼範圍", "15%", "25%"],
     killer: "The Doctor",
     img: "./images/perks/monitorandabuse.png"
   },
@@ -288,14 +288,14 @@ window.PERKS = {
   },
   "Fire Up": {
     zh: "怒火中燒",
-    score: 4,
+    score: 3,
     aliases: ["fire up", "賽亞人", "發電機", "破壞速度", "跨越速度", "互動速度", "8%"],
     killer: "The Nightmare",
     img: "./images/perks/fireup.png"
   },
   "Remember Me": {
     zh: "勿忘我",
-    score: 3,
+    score: 4,
     aliases: ["rememer me", "記憶猶新", "開關", "血祭品", "終局"],
     killer: "The Nightmare",
     img: "./images/perks/rememberme.png"
@@ -442,7 +442,7 @@ window.PERKS = {
   },
   "Surge": {
     zh: "突爆",
-    score: 5,
+    score: 4,
     aliases: ["surge", "電湧", "震驚", "發電機", "普通攻擊", "普攻"],
     killer: "The Demogorgon",
     img: "./images/perks/surge.png"
@@ -457,7 +457,7 @@ window.PERKS = {
   "Nemesis": {
     zh: "宿敵",
     score: 3,
-    aliases: ["nemesis", "報應", "血祭品", "暈", "遲鈍", "60秒", "氣場", "8秒"],
+    aliases: ["nemesis", "報應", "暈", "遲鈍", "60秒", "氣場", "8秒"],
     killer: "The Oni",
     img: "./images/perks/nemesis.png"
   },
@@ -471,7 +471,7 @@ window.PERKS = {
   "Dead Man's Switch": {
     zh: "死者開關",
     score: 4,
-    aliases: ["dead men's switch", "失效開關", "發電機", "封鎖", "阻擋", "35秒"],
+    aliases: ["dead men's switch", "失效開關", "發電機", "封鎖", "阻擋", "40秒"],
     killer: "The Deathslinger",
     img: "./images/perks/deadmansswitch.png"
   },
@@ -555,7 +555,7 @@ window.PERKS = {
   "Hex: Crowd Control": {
     zh: "厄咒:群眾控制",
     score: 3,
-    aliases: ["hex: crowd control", "厄咒", "群眾控制", "5"],
+    aliases: ["hex: crowd control", "厄咒", "群眾控制", "6"],
     killer: "The Trickster",
     img: "./images/perks/hexcrowdcontrol.png"
   },
@@ -611,7 +611,7 @@ window.PERKS = {
   "Scourge Hook: Gift of Pain": {
     zh: "禍害之鉤:苦痛贈禮",
     score: 3,
-    aliases: ["禍害之鉤:哭泣傷口", "天災鉤子:痛苦禮物", "天災鉤", "豬頭鉤", "Scourge Hook: Weeping Wounds", "出血", "流血", "重傷", "斷骨", "90秒"],
+    aliases: ["禍害之鉤:哭泣傷口", "天災鉤子:痛苦禮物", "天災鉤", "豬頭鉤", "Scourge Hook: Weeping Wounds", "出血", "流血", "90秒", "治療", "修理", "16%"],
     killer: "The Cenobite",
     img: "./images/perks/scourgehookgiftofpain.png"
   },
@@ -639,7 +639,7 @@ window.PERKS = {
   "Call of Brine": {
     zh: "海之喚",
     score: 3,
-    aliases: ["鹽水召喚", "貞子眼", "貞子腳", "70秒", "150%"],
+    aliases: ["鹽水召喚", "貞子眼", "貞子腳", "90秒", "150%"],
     killer: "The Onryo",
     img: "./images/perks/callofbrine.png"
   },
@@ -667,7 +667,7 @@ window.PERKS = {
   "Dissolution": {
     zh: "消解",
     score: 2,
-    aliases: ["煙消雲散", "3秒", "板子", "破壞", "破板", "恐懼範圍", "心跳", "20秒"],
+    aliases: ["煙消雲散", "3秒", "板子", "破壞", "破板", "恐懼範圍", "心跳", "15秒"],
     killer: "The Dredge",
     img: "./images/perks/dissolution.png"
   },
@@ -687,8 +687,8 @@ window.PERKS = {
   },
   "Superior Anatomy": {
     zh: "龍騰虎躍",
-    score: 2,
-    aliases: ["超人類體能", "跨越", "冷卻25秒"],
+    score: 3,
+    aliases: ["超人類體能", "跨越", "冷卻20秒"],
     killer: "The Mastermind",
     img: "./images/perks/superioranatomy.png"
   },
@@ -771,7 +771,7 @@ window.PERKS = {
   },
   "Rapid Brutality": {
     zh: "迅猛暴虐",
-    score: 5,
+    score: 4,
     aliases: ["疾速殘暴", "為殺而殺", "狂暴", "嗜血", "普通攻擊", "普攻", "5%", "10秒"],
     killer: "The Xenomorph",
     img: "./images/perks/rapidbrutality.png"
@@ -813,8 +813,8 @@ window.PERKS = {
   },
   "Undone": {
     zh: "再接再厲",
-    score: 4,
-    aliases: ["無跡", "qte", "技能檢驗", "封鎖", "發電機", "60秒"],
+    score: 5,
+    aliases: ["無跡", "封鎖", "發電機", "上鉤", "3層代幣", "退修", "10%", "30%", "每層10秒", "30秒"],
     killer: "The Unknown",
     img: "./images/perks/undone.png"
   },
@@ -828,7 +828,7 @@ window.PERKS = {
   "Dark Arrogance": {
     zh: "黑暗狂傲",
     score: 1,
-    aliases: ["心暗氣傲", "跨越", "25%", "暈", "15%"],
+    aliases: ["心暗氣傲", "跨越", "暈", "15%", "普攻", "攻擊恢復"],
     killer: "The Lich",
     img: "./images/perks/darkarrogance.png"
   },
@@ -849,14 +849,14 @@ window.PERKS = {
   "Dominance": {
     zh: "支配",
     score: 2,
-    aliases: ["支配之力", "圖騰", "箱子", "16秒"],
+    aliases: ["支配之力", "圖騰", "封鎖", "25秒", "尖叫", "氣場", "5秒"],
     killer: "The Dark Lord",
     img: "./images/perks/dominance.png"
   },
   "Hex: Wretched Fate": {
     zh: "厄咒:悲慘命運",
     score: 1,
-    aliases: ["厄咒", "血祭品"],
+    aliases: ["厄咒", "血祭品", "修理", "減速", "33%", "12公尺", "12米"],
     killer: "The Dark Lord",
     img: "./images/perks/hexwretchedfate.png"
   },
@@ -919,7 +919,7 @@ window.PERKS = {
   "Help Wanted": {
     zh: "招聘",
     score: 3,
-    aliases: ["招聘啟示", "劣化", "普通攻擊", "普攻", "25%", "60秒"],
+    aliases: ["招聘啟示", "劣化", "普通攻擊", "普攻", "25%", "90秒"],
     killer: "The Animatronic",
     img: "./images/perks/helpwanted.png"
   },
@@ -940,7 +940,7 @@ window.PERKS = {
   "Ravenous": {
     zh: "貪食",
     score: 3,
-    aliases: ["4層代幣", "尖叫", "大叫", "破綻", "危險", "一刀", "60秒"],
+    aliases: ["4層代幣", "尖叫", "大叫", "破綻", "危險", "一刀", "70秒", "抬人", "上鉤", "加速", "敏捷", "每層4%"],
     killer: "The Krasue",
     img: "./images/perks/ravenous.png"
   },
@@ -960,7 +960,7 @@ window.PERKS = {
   },
   "Secret Project": {
     zh: "秘密計畫",
-    score: 3,
+    score: 4,
     aliases: ["隱形", "隱身", "圖騰", "封鎖", "阻擋", "30"],
     killer: "The First",
     img: "./images/perks/secretproject.png"
@@ -989,20 +989,20 @@ window.PERKS = {
   "Silent Shadow": {
     zh: "無聲暗影",
     score: 3,
-    aliases: ["發電機完成", "隱形", "隱身", "13秒"],
+    aliases: ["隱形", "隱身", "13秒", "上鉤", "大門通電", "終局"],
     killer: "The Slasher",
     img: "./images/perks/silentshadow.png"
   },
   "Celestial Witness": {
     zh: "星辰證人",
     score: 4,
-    aliases: ["神之明鑑", "天使眼", "蜘蛛眼", "血祭品", "追逐", "30秒", "40公尺", "40米", "氣場", "3秒"],
+    aliases: ["神之明鑑", "天使眼", "蜘蛛眼", "血祭品", "30秒", "40公尺", "40米", "氣場", "3秒"],
     killer: "The Judgment",
     img: "./images/perks/celestialwitness.png"
   },
   "Hex: Under Your Thumb": {
     zh: "厄咒:掌控",
-    score: 1,
+    score: 0,
     aliases: ["厄咒:股掌之中", "絆腳", "厄咒", "上鉤", "鉤子", "加速", "敏捷", "15%", "32公尺", "32米", "位置", "4秒"],
     killer: "The Judgment",
     img: "./images/perks/hexunderyourthumb.png"
@@ -1013,5 +1013,26 @@ window.PERKS = {
     aliases: ["毀於一旦", "天使腳", "蜘蛛腳", "荒蕪", "發電機", "踢機", "退修", "倒退", "每charge", "2%", "冷卻45秒"],
     killer: "The Judgment",
     img: "./images/perks/laywaste.png"
+  },
+  "Funny Business": {
+    zh: "搞笑業務",
+    score: 4,
+    aliases: ["惡作劇", "發電機", "踢機", "加速", "敏捷", "10%", "10秒", "暈", "封鎖", "30秒", "冷卻40秒"],
+    killer: "The Terrifier",
+    img: "./images/perks/funnybusiness.png"
+  },
+  "Kill Spree": {
+    zh: "大開殺戒",
+    score: 2,
+    aliases: ["二掛", "發電機完成", "處決", "大門", "封鎖", "20秒"],
+    killer: "The Terrifier",
+    img: "./images/perks/killspree.png"
+  },
+  "Laughingstock": {
+    zh: "笑料",
+    score: 3,
+    aliases: ["發電機完成", "12公尺", "12米", "疲勞", "疲憊", "遲鈍", "氣場", "5秒"],
+    killer: "The Terrifier",
+    img: "./images/perks/laughingstock.png"
   },
 };

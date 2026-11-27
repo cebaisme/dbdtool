@@ -1,3 +1,199 @@
+/* BEGIN MERGED: saw-chain-trial.js */
+(() => {
+ 'use strict';
+ const live=new Set();
+ function styles(){
+  if(document.getElementById('saw-chain-style'))return;
+  const s=document.createElement('style');s.id='saw-chain-style';s.textContent=`
+  .saw47-overlay{position:fixed;inset:0;z-index:100030;background:#060912d9;display:flex;align-items:center;justify-content:center;padding:16px;color:#edf1f9;font-family:inherit}
+  .saw47-panel{width:min(940px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box;padding:24px;border:1px solid #525d70;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#202938,#10151f 70%);text-align:center;box-shadow:0 22px 65px #0009}
+  .saw47-panel *{box-sizing:border-box}.saw47-panel h2{font-size:24px;margin:0 0 24px}.saw47-stage{position:relative;display:flex;justify-content:space-around;min-height:245px;padding-top:10px}.saw47-pod{position:relative;width:40%;min-width:0}.saw47-circle{width:140px;height:140px;border:2px solid #66758b;border-radius:50%;background:radial-gradient(circle,#2c384b,#141c2a);display:inline-flex;align-items:center;justify-content:center;padding:15px;color:#b4c2d7;font:inherit;cursor:pointer;position:relative;z-index:1;transition:border-color .2s,box-shadow .2s}.saw47-panel{position:relative;isolation:isolate}.saw47-panel::before,.saw47-panel::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .1s ease-out}.saw47-panel::before{background:radial-gradient(ellipse 55% 70% at 25% 30%,rgba(150,35,48,.24),transparent 80%)}.saw47-panel::after{background:radial-gradient(ellipse 55% 70% at 75% 30%,rgba(150,35,48,.24),transparent 80%)}.saw47-panel.alarm-left::before,.saw47-panel.alarm-right::after{opacity:1}.saw47-circle img{width:100%;height:100%;object-fit:contain;position:relative;z-index:1}.saw47-circle[aria-pressed="true"]{border-color:#d8b676;box-shadow:0 0 0 4px #d8b67618}.saw47-circle:disabled{cursor:default}.saw47-pod-name{display:block;font-size:14px;margin:14px 0 5px;overflow-wrap:anywhere}.saw47-pod-label{font-size:12px;color:#bdc9dc}.saw47-pod-score{font-size:13px;color:#f3d695;margin-top:5px}.saw47-pod.free .saw47-circle{border-color:#75d6ae;box-shadow:0 0 28px #75d6ae22}.saw47-pod.trapped .saw47-circle{border-color:#e17479}
+  .saw47-chains{position:absolute;inset:0 0 auto;height:160px;z-index:3;pointer-events:none;opacity:0}.saw47-stage.bound .saw47-chains{opacity:1}.saw47-chain{display:flex;align-items:center;position:absolute;top:80px;height:20px;transform-origin:center;filter:drop-shadow(0 2px 2px #000b)}.saw47-chain span{flex:1;min-width:0;height:15px;border:3px solid #8995a9;border-radius:50%;margin-right:-4px;background:linear-gradient(#313c50,#0c111c);box-shadow:inset 0 1px 1px #dce8ff88,0 1px 1px #000;transform:rotate(-16deg)}.saw47-chain span:nth-child(even){height:10px;border-color:#aeb9c9;transform:rotate(16deg)}.saw47-chain.bridge{left:25%;width:50%;z-index:-1}.saw47-chain.cross{width:180px;left:calc(25% - 90px)}.saw47-chain.cross.right{left:calc(75% - 90px)}.saw47-chain.up{transform:rotate(-34deg)}.saw47-chain.down{transform:rotate(34deg)}.saw47-stage.bound .saw47-chain{animation:saw47-bind 1.1s ease-in-out both}.saw47-stage.released .saw47-chains{opacity:0;transition:opacity .25s}.saw47-stage.exploding .saw47-pod.trapped{animation:saw47-shake .35s linear}.saw47-stage.exploding .saw47-pod.trapped .saw47-circle img{opacity:.25}
+  .saw47-blast{position:absolute;width:clamp(260px,36vw,390px);height:auto;left:50%;top:70px;transform:translate(-50%,-50%);z-index:8;pointer-events:none}.saw47-blast[hidden]{display:none}.saw47-flash{position:absolute;inset:-10px;z-index:7;pointer-events:none;background:radial-gradient(circle,#fff4c7,#ffb95366 35%,transparent 65%);opacity:0}.saw47-stage.exploding .saw47-flash{animation:saw47-flash .28s ease-out}
+  .saw47-status{min-height:44px;margin:0 0 14px;color:#c5d0e2;font-size:14px;white-space:pre-line}.saw47-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.saw47-choice{min-width:0;min-height:136px;display:flex;align-items:center;flex-direction:column;gap:7px;padding:10px 5px;border:1px solid #53617a;border-radius:10px;background:linear-gradient(145deg,#253044,#192230);color:#edf1f9;font:inherit;cursor:pointer}.saw47-choice img{width:60px;height:60px;object-fit:contain;max-width:100%}.saw47-choice-label{font-size:11px;color:#b8c6da}.saw47-choice-name{font-size:12px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}.saw47-choice-score{font-size:12px;color:#f3d695}.saw47-choice[aria-pressed="true"]{border-color:#d8b676;box-shadow:0 0 0 2px #d8b67644}.saw47-actions{display:flex;justify-content:center;margin-top:18px}.saw47-confirm{padding:12px 36px;border:1px solid #b3bdd0;border-radius:10px;background:#d8dfeb;color:#182236;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}.saw47-confirm:disabled{opacity:.4;cursor:default}.saw47-panel button:focus-visible{outline:3px solid #bdd7ff;outline-offset:3px}.saw47-picker[hidden]{display:none}
+  @keyframes saw47-bind{from{opacity:0}to{opacity:1}}@keyframes saw47-shake{0%,100%{translate:0 0}20%{translate:-7px 3px}40%{translate:6px -3px}60%{translate:-5px 2px}80%{translate:4px -2px}}@keyframes saw47-flash{0%{opacity:.8}100%{opacity:0}}
+  @media(max-width:600px){.saw47-panel{padding:16px 10px}.saw47-panel h2{font-size:21px;margin-bottom:20px}.saw47-circle{width:108px;height:108px;padding:12px}.saw47-stage{min-height:225px}.saw47-chain{top:64px}.saw47-chain.cross{width:130px;left:calc(25% - 65px)}.saw47-chain.cross.right{left:calc(75% - 65px)}.saw47-picker{gap:4px}.saw47-choice{padding:7px 2px;gap:5px;min-height:122px}.saw47-choice img{height:40px;width:40px}.saw47-choice-label,.saw47-choice-name,.saw47-choice-score{font-size:10px}.saw47-blast{top:55px}.saw47-status{font-size:12px}}
+  @media(prefers-reduced-motion:reduce){.saw47-stage.bound .saw47-chain,.saw47-stage.exploding .saw47-pod.trapped,.saw47-stage.exploding .saw47-flash{animation:none}.saw47-circle,.saw47-chains{transition:none}}
+  `;document.head.appendChild(s);
+ }
+ function open({title='做出選擇',slots,onResolve,onComplete,rng=Math.random}){
+  styles();let disposed=false,phase='select',active=0,context=null;const chosen=[null,null],timers=new Set(),audio=new Audio('./images/effects/DRexplode.ogg');audio.preload='auto';audio.volume=.65;
+  const preload=new Image();preload.src='./images/effects/DRexplode-transparent.webp';
+  const overlay=document.createElement('div');overlay.className='saw47-overlay';overlay.id='card47SawOverlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',title);
+  const panel=document.createElement('div');panel.className='saw47-panel';overlay.appendChild(panel);
+  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+  const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
+  const instance={dispose(){if(disposed)return;disposed=true;timers.forEach(clearTimeout);timers.clear();audio.pause();audio.removeAttribute('src');audio.load();if(context)context.close().catch(()=>{});overlay.remove();document.body.style.overflow=oldOverflow;live.delete(instance);}};live.add(instance);
+  const later=(fn,ms)=>{const id=setTimeout(()=>{timers.delete(id);if(!disposed)fn();},ms);timers.add(id);};
+  function ensureAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;context=new C();context.resume().catch(()=>{});}catch(e){context=null;}}
+  function beep(step=0){if(!context)return;const t=context.currentTime,o=context.createOscillator(),g=context.createGain(),filter=context.createBiquadFilter();const duration=step>=8?.032:.085;o.type='square';o.frequency.value=1450+Math.min(step,10)*30;filter.type='lowpass';filter.frequency.value=3400;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.055,t+.003);g.gain.setValueAtTime(.055,t+duration-.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(filter);filter.connect(g);g.connect(context.destination);o.start(t);o.stop(t+duration+.008);}
+  function clink(){if(!context)return;const now=context.currentTime;[0,.08,.17,.28].forEach((offset,index)=>{const t=now+offset;
+   for(const hz of [790,1390,2230]){const o=context.createOscillator(),g=context.createGain();o.type='triangle';o.frequency.value=hz*(1+index*.04);g.gain.setValueAtTime(.028,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(context.destination);o.start(t);o.stop(t+.15);}
+   const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*.07),context.sampleRate),a=buffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const noise=context.createBufferSource(),gain=context.createGain(),filter=context.createBiquadFilter();noise.buffer=buffer;filter.type='highpass';filter.frequency.value=1700;gain.gain.value=.11;noise.connect(filter);filter.connect(gain);gain.connect(context.destination);noise.start(t);
+  });}
+  panel.appendChild(el('h2','',title));const stage=el('div','saw47-stage');panel.appendChild(stage);
+  const pods=[0,1].map(i=>{const pod=el('div','saw47-pod'),circle=el('button','saw47-circle'),name=el('strong','saw47-pod-name',''),label=el('div','saw47-pod-label',i?'右側':'左側'),score=el('div','saw47-pod-score',''),blast=el('img','saw47-blast');circle.type='button';circle.setAttribute('aria-label',i?'放到右側':'放到左側');circle.onclick=()=>{if(phase!=='select')return;active=i;refresh();};blast.hidden=true;blast.alt='';pod.append(circle,name,label,score,blast);stage.appendChild(pod);return {pod,circle,name,label,score,blast};});
+  const chains=el('div','saw47-chains');chains.setAttribute('aria-hidden','true');for(const [cls,count] of [['bridge',20],['cross up',13],['cross down',13],['cross up right',13],['cross down right',13]]){const line=el('div','saw47-chain '+cls);for(let i=0;i<count;i++)line.appendChild(el('span'));chains.appendChild(line);}stage.appendChild(chains);stage.appendChild(el('div','saw47-flash'));
+  const status=el('div','saw47-status','將兩個欄位放到左右兩側。');status.setAttribute('aria-live','polite');panel.appendChild(status);
+  const picker=el('div','saw47-picker');panel.appendChild(picker);const choices=slots.map(meta=>{const b=el('button','saw47-choice');b.type='button';const image=el('img');image.src=meta.img;image.alt='';b.append(el('span','saw47-choice-label',meta.label),image,el('span','saw47-choice-name',meta.zh),el('span','saw47-choice-score',meta.score+' 分'));b.onclick=()=>{if(phase!=='select')return;const existing=chosen.findIndex(m=>m?.slotIndex===meta.slotIndex);if(existing>=0){chosen[existing]=null;active=existing;}else{chosen[active]=meta;active=chosen[1-active]?active:1-active;}refresh();};picker.appendChild(b);return b;});
+  const actions=el('div','saw47-actions'),confirm=el('button','saw47-confirm','確定');confirm.type='button';actions.appendChild(confirm);panel.appendChild(actions);
+  function showPod(i,meta){const p=pods[i];p.circle.replaceChildren();if(meta){const image=el('img');image.src=meta.img;image.alt='';p.circle.appendChild(image);}else p.circle.textContent='＋';p.name.textContent=meta?.zh||'等待放入';p.label.textContent=meta?.label||(i?'右側':'左側');p.score.textContent=meta?meta.score+' 分':'';}
+  function refresh(){pods.forEach((p,i)=>{showPod(i,chosen[i]);p.circle.setAttribute('aria-pressed',String(i===active));});choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(chosen.some(m=>m?.slotIndex===slots[i].slotIndex))));confirm.disabled=!chosen.every(Boolean);status.textContent=chosen.every(Boolean)?'確認後鎖鏈綁定，隨機一格 +3 分，另一格 −2 分。':'將兩個欄位放到左右兩側。';}
+  function reveal(winner){if(phase!=='running')return;phase='result';panel.classList.remove('alarm-left','alarm-right');stage.classList.remove('bound','exploding');stage.classList.add('released');pods.forEach(p=>p.blast.hidden=true);
+   const results=onResolve(chosen.slice(),winner);if(!results){instance.dispose();return;}
+   results.forEach((meta,i)=>{showPod(i,meta);pods[i].pod.classList.add(i===winner?'free':'trapped');pods[i].score.textContent=chosen[i].score+' → '+meta.score+' 分'+(meta.note?' · '+meta.note:'');});status.textContent='';confirm.disabled=false;confirm.textContent='返回配置';confirm.focus();
+  }
+  confirm.onclick=()=>{if(phase==='result'){instance.dispose();onComplete();return;}if(phase!=='select'||!chosen.every(Boolean))return;phase='running';confirm.disabled=true;confirm.textContent='機關啟動中…';picker.hidden=true;pods.forEach(p=>p.circle.disabled=true);stage.classList.add('bound');status.textContent='鎖鏈已扣上。';ensureAudio();clink();const winner=rng()<.5?0:1;
+   [650,1250,1800,2250,2630,2950,3220,3440].forEach((ms,index)=>later(()=>{
+    beep(index);panel.classList.remove('alarm-left','alarm-right');panel.classList.add('alarm-left','alarm-right');later(()=>panel.classList.remove('alarm-left','alarm-right'),140);
+   },ms));
+   [3520,3580,3620].forEach((ms,index)=>later(()=>beep(8+index),ms));
+   later(()=>{panel.classList.remove('alarm-left','alarm-right');stage.classList.add('exploding');pods[1-winner].pod.classList.add('trapped');pods[1-winner].blast.src='./images/effects/DRexplode-transparent.webp?play='+Date.now();pods[1-winner].blast.hidden=false;status.textContent='';audio.currentTime=0;audio.play().catch(()=>{});},3650);
+   later(()=>reveal(winner),3650+2070);
+  };
+  refresh();document.body.appendChild(overlay);pods[0].circle.focus();return instance;
+ }
+ window.SawChainTrial={open,disposeAll:()=>{for(const instance of [...live])instance.dispose();}};
+})();
+/* END MERGED: saw-chain-trial.js */
+
+/* BEGIN MERGED: killer-or-not.js */
+(() => {
+ 'use strict';
+ const instances=new Set();
+ const pick=(items,n,rng=Math.random)=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n);};
+ const copy=s=>({...s,perks:s.perks.slice(),addons:s.addons.slice()});
+ // Use the user-reviewed killer profiles as the only source of guessing attributes.
+ const metadata={};
+ for(const [key,killer] of Object.entries(window.KILLERS||{})){
+  const d=killer.guessData;if(d)metadata[key]={gender:d.gender,speed:d.baseSpeed,licensed:d.licensed,difficulty:d.officialDifficulty,date:d.releaseDate};
+ }
+ const genderMatches=(a,b)=>a===b||a==='都有'&&['男','女'].includes(b)||b==='都有'&&['男','女'].includes(a);
+ const ownPerks=(catalog,key)=>Object.keys(catalog).filter(n=>catalog[n].killer===key);
+ function createGame({killers,perks,addons,state,answer,rng=Math.random}){
+  const eligible=Object.keys(killers).filter(k=>metadata[k]&&Object.values(metadata[k]).every(v=>v!==null&&v!==undefined)&&ownPerks(perks,k).length===3);
+  if(!eligible.length)throw new Error('沒有完整的殺手資料');
+  const secret=answer||pick(eligible,1,rng)[0];if(!eligible.includes(secret))throw new Error('殺手資料尚未完整');
+  const history=[];let status='playing',reward=null;
+  function guess(key){
+   if(status!=='playing')throw new Error('猜測已結束');
+   if(!eligible.includes(key)||history.some(r=>r.key===key))throw new Error('請選擇尚未猜過的殺手');
+   const values=metadata[key],target=metadata[secret];
+   const result={key,values,matches:['gender','speed','licensed','difficulty','date'].map(f=>f==='gender'?genderMatches(values[f],target[f]):values[f]===target[f]),direction:values.date===target.date?'':values.date<target.date?'↑':'↓'};
+   history.push(result);
+   if(key===secret)status='won';else if(history.length===5)status='lost';
+   return result;
+  }
+  function getReward(){
+   if(status!=='won')throw new Error('尚未猜中');if(reward)return reward;
+   let pool=[...new Set(history.flatMap(r=>ownPerks(perks,r.key)))];
+   if(history.length===1)pool.push(...pick(Object.keys(perks).filter(k=>perks[k].score>=4&&perks[k].score<=5&&!pool.includes(k)),3,rng));
+   reward={budget:7-history.length,perks:pool,addons:pick(Object.keys(addons).filter(k=>addons[k].killer===state.killerKey),8-history.length,rng)};return reward;
+  }
+  function loss(){
+   if(status!=='lost')throw new Error('尚未失敗');
+   const result=copy(state),forced=ownPerks(perks,secret),keep=pick(state.perks.map((n,i)=>({n,i})).filter(x=>!forced.includes(x.n)),1,rng)[0];
+   if(!keep)throw new Error('沒有可保留的技能');
+   const fill=pick(forced,3,rng);for(let i=0;i<4;i++)if(i!==keep.i)result.perks[i]=fill.pop();return result;
+  }
+  return {eligible,history,guess,getReward,loss,get status(){return status;},get answer(){return status==='playing'?null:secret;}};
+ }
+ function createSelection(state,reward){
+  const initial=copy(state),selected=copy(state);
+  const spent=()=>selected.addons.reduce((n,k,i)=>n+(k!==initial.addons[i]),0)+selected.perks.reduce((n,k,i)=>n+(k!==initial.perks[i]),0);
+  function choose(type,index,key){
+   if(!['perks','addons'].includes(type)||!Number.isInteger(index)||index<0||index>=selected[type].length)throw new Error('欄位無效');
+   if(key!==initial[type][index]&&!reward[type].includes(key))throw new Error('不在候選池');
+   if(selected[type].some((n,i)=>i!==index&&n===key))throw new Error('不能重複裝備');
+   const old=selected[type][index];selected[type][index]=key;
+   if(spent()>reward.budget){selected[type][index]=old;throw new Error('更換額度不足');}
+  }
+  return {state:selected,choose,spent,remaining:()=>reward.budget-spent()};
+ }
+ function styles(){
+  if(document.getElementById('kon-card-style'))return;
+  const css=document.createElement('style');css.id='kon-card-style';css.textContent=`
+  .kon-overlay{position:fixed;inset:0;z-index:12000;background:#05080dcc;display:flex;align-items:center;justify-content:center;padding:14px;font-family:"Microsoft JhengHei",sans-serif;color:#f0f2f5}
+  .kon-panel{box-sizing:border-box;width:min(1080px,100%);max-height:96dvh;overflow:auto;background:linear-gradient(140deg,#1a202a,#11151d);border:1px solid #46505f;border-radius:20px;padding:24px}
+  .kon-panel *{box-sizing:border-box}.kon-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.kon-head h2{margin:0;font-size:25px;letter-spacing:2px}.kon-head span{color:#bbc4d2}
+  .kon-row{display:grid;grid-template-columns:104px repeat(4,minmax(0,1fr)) minmax(140px,1.4fr);gap:6px;align-items:center;margin-bottom:12px}.kon-avatar{display:flex;align-items:center;gap:5px;flex-direction:column;text-align:center;font-size:12px}.kon-avatar img{width:64px;height:64px;object-fit:contain;background:#252c37;border-radius:8px}
+  .kon-tile{background:#267c4b;border-radius:6px;min-height:70px;display:flex;align-items:center;justify-content:center;gap:6px;flex-direction:column;padding:7px;color:#fff;text-align:center}.kon-tile.wrong{background:#a43e40}.kon-label{font-size:12px;font-weight:700}.kon-value{font-size:16px;font-weight:700}.kon-mark{font-size:15px;margin-left:6px}.kon-date-line{display:flex;align-items:center;justify-content:center;gap:10px}.kon-date-line .kon-value{font-size:14px}.kon-arrow{font-size:38px;line-height:1;font-weight:900}
+  .kon-action{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}.kon-button{border:1px solid #718199;border-radius:9px;padding:11px 22px;background:#273448;color:#fff;font:inherit;cursor:pointer;min-height:44px}.kon-button.primary{border:0;border-radius:30px;background:#d9dde5;color:#1c2330;min-width:190px;font-weight:700}.kon-button:disabled{opacity:.4;cursor:default}.kon-button:focus-visible,.kon-option:focus-visible{outline:3px solid #85b7ff;outline-offset:3px}
+  .kon-picker{background:#222c3a;border-radius:12px;padding:18px;margin-top:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.kon-picker input,.kon-picker select{min-width:0;background:#121a27;color:#fff;border:1px solid #61718a;border-radius:7px;padding:11px;font:inherit;flex:1}.kon-picker label{width:100%}.kon-message{text-align:center;padding:20px 0;color:#c4cfdf}.kon-error{color:#ff9298;min-height:22px;text-align:center;margin-top:10px}.kon-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.kon-option{background:#202c3d;color:#fff;border:1px solid #586a84;border-radius:9px;padding:8px;cursor:pointer;font:inherit;min-width:0}.kon-option img{width:100%;height:64px;object-fit:contain}.kon-option span{display:block;font-size:12px;margin-top:5px}.kon-option.active{outline:2px solid #a9c9f6;background:#344b68}.kon-option:disabled{opacity:.4;cursor:default}.kon-candidates{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:18px}.kon-caption{margin:18px 0 10px;color:#c4cfdf}.kon-result{text-align:center;font-size:23px;margin:22px 0}
+  .kon-panel.kon-picker-mode{width:min(800px,100%);height:min(720px,96dvh);display:flex;flex-direction:column;overflow:hidden}.kon-picker-mode .kon-head{flex-shrink:0}.kon-search{flex-shrink:0;width:100%;min-width:0;border:1px solid #526079;background:#111824;border-radius:9px;padding:13px;color:#fff;font:inherit;margin-bottom:20px}.kon-search:focus-visible{outline:2px solid #a9c9f6;outline-offset:2px}.kon-killer-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:9px;align-content:start;scrollbar-width:thin;scrollbar-color:#708099 #18202c}.kon-killer{position:relative;min-width:0;border:1px solid #445168;background:#202a39;border-radius:10px;padding:8px 4px;color:#f0f2f5;display:flex;align-items:center;flex-direction:column;gap:7px;font:inherit;font-size:12px;min-height:113px;cursor:pointer}.kon-killer img{width:72px;height:72px;object-fit:contain;max-width:100%}.kon-killer:hover:enabled{background:#2b3c52;border-color:#8fabc9}.kon-killer[aria-pressed="true"]{background:#344b68;border:2px solid #b0d3ff;padding:7px 3px}.kon-killer:disabled{opacity:.36;filter:grayscale(1);cursor:default}.kon-killer-tag{position:absolute;top:6px;right:6px;font-size:10px;background:#111824;padding:3px 5px;border-radius:4px}.kon-killer:focus-visible{outline:3px solid #a9c9f6;outline-offset:-3px}.kon-picker-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-shrink:0;padding-top:17px;border-top:1px solid #354155}.kon-selected{font-size:14px;color:#c5d3e5}.kon-empty{grid-column:1/-1;padding:15px;color:#c5d3e5}
+  @media(max-height:760px) and (min-width:701px){.kon-panel{padding:16px}.kon-head{margin-bottom:14px}.kon-row{margin-bottom:8px}.kon-avatar img{width:48px;height:48px}.kon-tile{min-height:59px}.kon-action{margin-top:14px}}
+  @media(max-width:700px){.kon-panel{padding:16px}.kon-head h2{font-size:20px}.kon-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:20px}.kon-avatar{grid-column:1/-1;flex-direction:row;gap:12px}.kon-avatar img{width:42px;height:42px}.kon-tile{min-height:90px;padding:5px 2px}.kon-label{font-size:10px}.kon-value{font-size:12px}.kon-date-line{flex-direction:column;gap:2px}.kon-date-line .kon-value{font-size:10px;overflow-wrap:anywhere}.kon-arrow{font-size:28px}.kon-mark{margin-left:3px;font-size:12px}.kon-slots,.kon-candidates{grid-template-columns:repeat(3,minmax(0,1fr))}.kon-picker{padding:12px}.kon-picker input,.kon-picker select{flex-basis:100%}}
+  @media(max-width:500px){.kon-killer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.kon-picker-footer{flex-wrap:wrap}.kon-selected{width:100%}.kon-picker-footer .kon-button{width:100%}.kon-search{font-size:16px}.kon-head span{font-size:12px}}
+  `;document.head.appendChild(css);
+ }
+ function open({state,killers,perks,addons,onComplete}){
+  styles();const game=createGame({state,killers,perks,addons});
+  const overlay=document.createElement('div');overlay.className='kon-overlay';overlay.id='killerOrNotOverlay';
+  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','是非對錯');
+  const panel=document.createElement('div');panel.className='kon-panel';overlay.appendChild(panel);document.body.appendChild(overlay);
+  let picking=game.history.length===0,done=false,selection=null,reward=null,slot={type:'perks',index:0};
+  const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
+  const instance={dispose(){if(done)return;done=true;overlay.remove();document.body.style.overflow=oldOverflow;instances.delete(instance);}};instances.add(instance);
+  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const button=(label,fn,primary=false)=>{const b=document.createElement('button');b.type='button';b.className='kon-button'+(primary?' primary':'');b.textContent=label;b.onclick=fn;return b;};
+  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+  function complete(s){if(done)return;instance.dispose();onComplete(copy(s));}
+  function header(title,right){const h=el('header','kon-head');h.append(el('h2','',title),el('span','',right));panel.appendChild(h);}
+  function option(type,index,key,active,click){const catalog=type==='perks'?perks:addons;const b=el('button','kon-option'+(active?' active':''));b.type='button';const img=el('img');img.src=catalog[key].img;img.alt='';b.append(img,el('span','',catalog[key].zh));b.onclick=click;return b;}
+  function renderGuess(){
+   if(picking&&game.status==='playing'){renderPicker();return;}
+   panel.classList.remove('kon-picker-mode');panel.replaceChildren();header('是非對錯',`${game.history.length} / 5`);
+   const history=el('div');history.setAttribute('aria-live','polite');panel.appendChild(history);
+   const labels=['性別','基礎移速','是否合作','官方難度','推出時間'];
+   for(const row of game.history){
+    const vals=[row.values.gender==='男'?'男性':row.values.gender==='女'?'女性':row.values.gender,row.values.speed+'m/s',row.values.licensed?'是':'否',['','簡單','中等','困難','極難'][row.values.difficulty],row.values.date.replaceAll('-','/')];
+    const item=el('div','kon-row');item.innerHTML=`<div class="kon-avatar"><img src="${escape(killers[row.key].img)}" alt=""><span>${escape(killers[row.key].zh)}</span></div>`;
+    vals.forEach((v,i)=>{const t=el('div','kon-tile'+(row.matches[i]?'':' wrong'));t.setAttribute('aria-label',`${labels[i]}：${v}，${row.matches[i]?'相同':'不同'}${i===4&&row.direction?(row.direction==='↑'?'，答案更晚':'，答案更早'):''}`);t.append(el('div','kon-label',labels[i]));const line=el('div',i===4?'kon-date-line':'');line.appendChild(el('span','kon-value',v));if(i===4&&row.direction)line.appendChild(el('span','kon-arrow',row.direction));else line.appendChild(el('span','kon-mark',row.matches[i]?'✓':'✕'));t.appendChild(line);item.appendChild(t);});history.appendChild(item);
+   }
+   if(game.status!=='playing'){
+    panel.append(el('div','kon-result',`${game.status==='won'?'猜對了！':'猜測結束'} ${killers[game.answer].zh}`));const actions=el('div','kon-action');
+    actions.appendChild(button(game.status==='won'?'選擇更換配置':'確認・更換三招專屬技能',()=>{if(game.status==='won'){reward=game.getReward();selection=createSelection(state,reward);renderReward();}else complete(game.loss());},true));panel.appendChild(actions);return;
+   }
+   const actions=el('div','kon-action');actions.appendChild(button('猜下一個 →',()=>{picking=true;renderGuess();},true));panel.appendChild(actions);
+  }
+  function renderPicker(){
+   panel.replaceChildren();panel.classList.add('kon-picker-mode');
+   header('選擇殺手',`第 ${game.history.length+1} / 5 次猜測`);
+   const search=el('input','kon-search');search.type='search';search.placeholder='搜尋殺手（中／英／別名）';search.setAttribute('aria-label','搜尋殺手');panel.appendChild(search);
+   const grid=el('div','kon-killer-grid');grid.setAttribute('aria-label','殺手列表');panel.appendChild(grid);
+   const footer=el('div','kon-picker-footer'),label=el('div','kon-selected','選擇一名殺手'),error=el('div','kon-error');label.setAttribute('aria-live','polite');error.setAttribute('role','alert');
+   let selected=null;
+   const submit=button('確認猜測 →',()=>{if(!selected)return;try{game.guess(selected);picking=false;renderGuess();}catch(e){error.textContent=e.message;}},true);submit.disabled=true;
+   footer.append(label,submit);panel.append(error,footer);
+   function fill(resetScroll=false){
+    const scroll=resetScroll?0:grid.scrollTop;grid.replaceChildren();const q=search.value.trim().toLowerCase();
+    const keys=game.eligible.filter(k=>[k,killers[k].zh,...(killers[k].aliases||[])].join(' ').toLowerCase().includes(q));
+    for(const key of keys){
+     const b=el('button','kon-killer');b.type='button';b.disabled=game.history.some(r=>r.key===key);b.setAttribute('aria-pressed',String(selected===key));
+     const img=el('img');img.src=killers[key].img;img.alt='';b.append(img,el('span','',killers[key].zh));
+     if(b.disabled)b.appendChild(el('span','kon-killer-tag','已猜過'));else if(selected===key)b.appendChild(el('span','kon-killer-tag','✓'));
+     b.onclick=()=>{selected=key;submit.disabled=false;label.textContent='已選擇：'+killers[key].zh;fill();};grid.appendChild(b);
+    }
+    if(!keys.length)grid.appendChild(el('div','kon-empty','沒有符合的殺手'));
+    grid.scrollTop=scroll;
+   }
+   search.oninput=()=>fill(true);fill();search.focus();
+  }
+  function renderReward(){
+   panel.replaceChildren();header('猜測成功',`剩餘 ${selection.remaining()} / ${reward.budget} 次更換`);
+   const slots=el('div','kon-slots');for(const type of ['addons','perks'])selection.state[type].forEach((k,i)=>slots.appendChild(option(type,i,k,slot.type===type&&slot.index===i,()=>{slot={type,index:i};renderReward();})));panel.appendChild(slots);
+   panel.appendChild(el('div','kon-caption',`${slot.type==='perks'?'技能':'配件'} ${slot.index+1}・選擇候選`));
+   const candidates=el('div','kon-candidates'),error=el('div','kon-error');error.setAttribute('role','alert');
+   const initial=state[slot.type][slot.index],choices=[initial,...reward[slot.type].filter(k=>k!==initial)];
+   for(const key of choices){const b=option(slot.type,slot.index,key,selection.state[slot.type][slot.index]===key,()=>{try{selection.choose(slot.type,slot.index,key);renderReward();}catch(e){error.textContent=e.message;}});if(key===initial)b.appendChild(el('span','','保留原配置'));b.disabled=selection.state[slot.type].some((n,i)=>i!==slot.index&&n===key);candidates.appendChild(b);}
+   panel.append(candidates,error);const actions=el('div','kon-action');actions.appendChild(button('確認結果',()=>complete(selection.state),true));panel.appendChild(actions);
+  }
+  renderGuess();return instance;
+ }
+ window.KillerOrNot={metadata,genderMatches,createGame,createSelection,open,disposeAll:()=>{for(const i of [...instances])i.dispose();}};
+})();
+/* END MERGED: killer-or-not.js */
+
 // Card features consolidated in load order. Each feature keeps its own scope.
 
 /* BEGIN MERGED: world-stop-effects.js */
@@ -1918,7 +2114,7 @@
          id: 'card28',
          zh: '輪番取捨',
          target: 'any',
-         colorType: 'all-colored',
+         colorType: 'minigame',
          summary: '同時從 12 個技能與 6 個配件輪流禁用、鎖定或重骰，留下 4 技能與 2 配件；兩區共用 3 次重骰。',
          effect:
          {
@@ -2036,13 +2232,13 @@
          }
       },
 
-      // 35. 做出選擇（A：技能4-5 / 配件1-2；B：技能0-1 / 配件4-5）
+      // 35. 神之天秤（兩格互相轉移分數）
       {
          id: 'card35',
-         zh: '做出選擇',
+         zh: '神之天秤',
          target: 'slot-addon-perk',
          colorType: 'all-neutral-dark',
-         summary: 'Let’s play a game：指定一個技能或配件欄位，再隨機選另一格，用滑條決定兩格互相轉移多少分。',
+         summary: '指定一個技能或配件欄位，再隨機選另一格，用滑條決定兩格互相轉移多少分。',
          effect:
          {
             type: 'card35_make_choice',
@@ -2089,7 +2285,7 @@
          id: 'card38',
          zh: '生死時速',
          target: 'slot-perk',
-         colorType: 'perk-slot',
+         colorType: 'minigame',
          summary: '每輪從 4 個 2–5 分技能中選 1 個，獨立計時 1 秒；超時會在原視窗顯示「失敗」，按兩次任意按鍵後繼續。',
          effect:
          {
@@ -2105,7 +2301,7 @@
          id: 'card39',
          zh: '快問快答',
          target: 'any',
-         colorType: 'all-neutral-dark',
+         colorType: 'minigame',
          summary: '選兩個非殺手欄位後進行快問快答；答對兩格各 +2，答錯或超時則各 -1。',
          effect:
          {
@@ -2149,6 +2345,7 @@
          }
       },
 
+      // 42. 賽巴精選：依目前殺手的推薦清單替換指定技能，配件通常各降 1 分重抽
       {
          id: 'card42',
          zh: '賽巴精選',
@@ -2163,6 +2360,7 @@
             }
          }
       },
+      // 43. 免死金牌：本輪排除迷因配件，卡片階段結束前隨機挑一個最低分欄位，以 +2 分為目標重抽
       {
          id: 'card43',
          zh: '免死金牌',
@@ -2177,6 +2375,7 @@
             }
          }
       },
+      // 44. 二十一點：用技能點數挑戰莊家，輸了隨機扣分，贏了可分配點數與增加候選
       {
          id: 'card44',
          zh: '二十一點',
@@ -2191,6 +2390,7 @@
             }
          }
       },
+      // 45. 退讓一步：指定欄位降 1 分，從最多 5 個候選中擇一
       {
          id: 'card45',
          zh: '退讓一步',
@@ -2199,6 +2399,7 @@
          summary: '指定欄位減 1 分，從最多 5 個同分候選中選擇替換。',
          effect: {type: 'score_down_choice', data: {decrease: 1, choices: 5}}
       },
+      // 46. 退讓兩步：指定欄位降 2 分，從最多 10 個候選中擇一
       {
          id: 'card46',
          zh: '退讓兩步',
@@ -2206,6 +2407,23 @@
          colorType: 'slot',
          summary: '指定欄位減 2 分，從最多 10 個同分候選中選擇替換。',
          effect: {type: 'score_down_choice', data: {decrease: 2, choices: 10}}
+      },
+      // 47. 做出選擇：選兩格進入機關，隨機一格 +2 分，另一格 −1 分
+      {
+         id: 'card47',
+         zh: '做出選擇',
+         target: 'any',
+         colorType: 'all-neutral-dark',
+         summary: '選兩個技能或配件欄位進入機關。隨機一格逃脫，+3 分重抽；另一格受困，−2 分重抽。',
+         effect: {type: 'card47_saw_trial'}
+      },
+      {
+         id: 'card48',
+         zh: '是非對錯',
+         target: 'any',
+         colorType: 'minigame',
+         summary: '玩一個靈感來自於「Freddy or not」的dbd版本小遊戲',
+         effect: {type: 'card48_killer_or_not'}
       }
    ];
 
@@ -3323,6 +3541,17 @@ D.騎士
 {
    background: linear-gradient(135deg, #b34fd1ff, #612b72ff);
 }
+.slot-card.color-minigame
+{
+   background: linear-gradient(135deg, #5140a0 0%, #393078 55%, #24204f 100%);
+   border-color: #a99be3;
+   color: #f5f1ff;
+}
+.slot-card.color-minigame .slot-card-header
+{
+   color: #ffffff;
+}
+
 .slot-card.color-casino
 {
    background: linear-gradient(135deg, #28734f 0%, #174c35 55%, #0b2c21 100%);
@@ -3677,17 +3906,35 @@ D.騎士
 .card35-transfer-slots
 {
    display: grid;
-   grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+   grid-template-columns: minmax(0, 1fr) clamp(48px, 10vw, 72px) minmax(0, 1fr);
    gap: 8px;
    align-items: center;
 }
-.card35-transfer-knife
+.card35-transfer-scale svg
 {
-   font-size: 40px;
-   line-height: 1;
-   text-align: center;
-   transform: rotate(-45deg);
-   transition: transform .18s ease, opacity .18s ease;
+   display: block;
+   width: 100%;
+   height: auto;
+   color: #ffd36e;
+}
+.card35-scale-beam, .card35-scale-pan
+{
+   transform-box: view-box;
+   transition: transform .18s ease;
+}
+.card35-scale-beam
+{
+   transform-origin: 32px 24px;
+   transform: rotate(var(--scale-tilt, 0deg));
+}
+.card35-scale-pan
+{
+   transform-origin: var(--hook-x) 24px;
+   transform: rotate(calc(-1 * var(--scale-tilt, 0deg)));
+}
+@media (prefers-reduced-motion: reduce)
+{
+   .card35-scale-beam, .card35-scale-pan { transition: none; }
 }
 .card35-transfer-slot
 {
@@ -5492,6 +5739,12 @@ D.騎士
          case 'card44_blackjack':
             doCard44Blackjack();
             return;
+         case 'card48_killer_or_not':
+            doCard48KillerOrNot();
+            return;
+         case 'card47_saw_trial':
+            doCard47SawTrial(card);
+            return;
          case 'score_down_choice':
             doScoreDownChoice(card, slotIndex);
             return;
@@ -6097,13 +6350,27 @@ D.騎士
       const panel = document.createElement('div');
       panel.className = 'dbd-card-panel card35-transfer-panel';
       const title = document.createElement('h2');
-      title.textContent = "Let's play a game";
+      title.textContent = card.zh;
       const row = document.createElement('div');
       row.className = 'card35-transfer-slots';
-      const knife = document.createElement('div');
-      knife.className = 'card35-transfer-knife';
-      knife.textContent = '🔪';
-      knife.setAttribute('aria-hidden', 'true');
+      const scale = document.createElement('div');
+      scale.className = 'card35-transfer-scale';
+      scale.innerHTML = `
+         <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M32 17v37M22 58h20M26 54h12"/>
+            <g class="card35-scale-beam">
+               <path d="M10 24h44"/>
+               <g class="card35-scale-pan" style="--hook-x: 12px">
+                  <path d="m12 24-9 17h18l-9-17M3 41q9 12 18 0"/>
+               </g>
+               <g class="card35-scale-pan" style="--hook-x: 52px">
+                  <path d="m52 24-9 17h18l-9-17M43 41q9 12 18 0"/>
+               </g>
+            </g>
+            <circle cx="32" cy="24" r="3" fill="#29334a"/>
+         </svg>`;
+      scale.setAttribute('aria-hidden', 'true');
       const scoreLabels = [];
       const previewImages = [];
       const previewNames = [];
@@ -6127,7 +6394,7 @@ D.騎士
          scoreLabels.push(score);
          box.append(label, image, name, score);
          row.appendChild(box);
-         if (idx === 0) row.appendChild(knife);
+         if (idx === 0) row.appendChild(scale);
       });
       const slider = document.createElement('input');
       slider.type = 'range';
@@ -6146,20 +6413,19 @@ D.騎士
       {
          const amount = -Number(slider.value);
          const deltas = [amount, -amount];
-         // Windows renders the knife tip down-right; point the tip horizontally at the losing slot.
-         knife.style.transform = amount > 0 ? 'scale(-1, -1) rotate(135deg)' : 'scaleY(-1) rotate(135deg)';
-         knife.style.opacity = amount === 0 ? '0.4' : '1';
          if (choices.has(amount) && !previewPairs.has(amount))
          {
             previewPairs.set(amount, getRandomItem(choices.get(amount)));
          }
          const pair = previewPairs.get(amount);
+         const actualScores = [];
          [first, second].forEach((meta, idx) =>
          {
             const delta = deltas[idx];
             const displayedScore = pair ? pair.targetScores[idx] : Math.max(0, Math.min(5, meta.score + delta));
             const candidate = amount === 0 ? meta.name : pair && pair[idx];
             const actualScore = candidate ? (meta.isAddon ? getAddonScore(candidate) : getPerkScore(candidate)) : null;
+            actualScores.push(actualScore);
             scoreLabels[idx].textContent = `${displayedScore} 分（${actualScore == null ? '無可用分數' : actualScore + ' 分'}）`;
             const image = previewImages[idx];
             image.style.visibility = candidate ? 'visible' : 'hidden';
@@ -6175,49 +6441,24 @@ D.騎士
                previewNames[idx].textContent = '無可用候選';
             }
          });
+         const [leftScore, rightScore] = actualScores;
+         const tilt = leftScore == null || rightScore == null ? 0 : Math.sign(rightScore - leftScore) * 18;
+         scale.style.setProperty('--scale-tilt', `${tilt}deg`);
          confirm.disabled = !choices.has(amount);
          status.textContent = amount === 0 ? '拖動滑條，決定轉移多少分。' : confirm.disabled ? '這個位置無法重抽：分數超出範圍或沒有可用組合。' : '確認後，這兩格會依新分數重抽。';
       }
       slider.addEventListener('input', preview);
-      let applied = false;
       confirm.addEventListener('click', () =>
       {
-         if (applied) return;
          const pair = previewPairs.get(-Number(slider.value));
-         if (!pair) return;
-         applied = true;
-         slider.disabled = true;
-         confirm.disabled = true;
-         confirm.textContent = '執行中…';
-         status.textContent = '';
-         const amount = -Number(slider.value);
-         const losingBox = row.querySelectorAll('.card35-transfer-slot')[amount > 0 ? 1 : 0];
-         const knifeRect = knife.getBoundingClientRect();
-         const targetRect = losingBox.getBoundingClientRect();
-         const distance = targetRect.left + targetRect.width / 2 - (knifeRect.left + knifeRect.width / 2);
-         const orientation = knife.style.transform;
-         knife.animate(
-         [
-            { transform: orientation, opacity: 1 },
-            { transform: `translateX(${distance}px) ${orientation}`, opacity: 1 }
-         ],
+         if (!pair || !overlay.isConnected) return;
+         [first, second].forEach((meta, idx) =>
          {
-            duration: 550,
-            easing: 'cubic-bezier(.35,0,.8,.3)',
-            fill: 'forwards'
+            const list = meta.isAddon ? currentState.addons : currentState.perks;
+            list[meta.slotIndex - (meta.isAddon ? 1 : 3)] = pair[idx];
          });
-         const roundState = currentState;
-         setTimeout(() =>
-         {
-            if (currentState !== roundState || !overlay.isConnected) return;
-            [first, second].forEach((meta, idx) =>
-            {
-               const list = meta.isAddon ? currentState.addons : currentState.perks;
-               list[meta.slotIndex - (meta.isAddon ? 1 : 3)] = pair[idx];
-            });
-            overlay.remove();
-            finishCardPhase();
-         }, 650);
+         overlay.remove();
+         finishCardPhase();
       });
       preview();
       panel.append(title, row, slider, status, confirm);
@@ -8776,6 +9017,44 @@ D.騎士
       return true;
    }
 
+
+   // 47 號卡：兩格進入機關，隨機一格逃脫。
+   function doCard47SawTrial(card)
+   {
+      const slots = [1, 2, 3, 4, 5, 6].map(getCard39SlotMeta).filter(meta => Number.isFinite(meta?.score));
+      if (slots.length < 2)
+      {
+         showInvalidCardPopup(card, '需要至少兩個有分數的欄位。');
+         return;
+      }
+      const generation = roundGeneration;
+      const withImage = meta => ({...meta, img: meta.isAddon ? getAddonImg(meta.name) : getPerkImg(meta.name)});
+      window.SawChainTrial.open({
+         title: card.zh,
+         slots: slots.map(withImage),
+         onResolve: (selected, winner) => {
+            if (generation !== roundGeneration || !currentState) return null;
+            return selected.map((meta, index) => {
+               const won = index === winner;
+               const target = clampCard39Score(meta.isAddon, meta.score + (won ? 3 : -2));
+               let replaced = false;
+               if (target !== meta.score)
+               {
+                  replaced = meta.isAddon
+                     ? rerollAddonSlotByScore(meta.slotIndex - 1, [target])
+                     : rerollPerkSlotByScore(meta.slotIndex - 3, [target]);
+               }
+               const result = getCard39SlotMeta(meta.slotIndex);
+               const note = replaced ? '' : target === meta.score ? (won ? '已達上限' : '已達下限') : '無同分候選';
+               return {...withImage(result), note};
+            });
+         },
+         onComplete: () => {
+            if (generation === roundGeneration && currentState) finishCardPhase();
+         }
+      });
+   }
+
    function doCard39Quiz()
    {
       if (!currentState) return;
@@ -9917,6 +10196,24 @@ D.騎士
          }
       });
    }
+   function doCard48KillerOrNot()
+   {
+      if (!currentState || !window.KillerOrNot) return;
+      const generation = roundGeneration;
+      window.KillerOrNot.open({
+         state: cloneState(currentState),
+         killers: window.KILLERS,
+         perks: window.PERKS,
+         addons: window.ADDONS,
+         onComplete: (result) => {
+            if (generation !== roundGeneration || !currentState) return;
+            currentState.perks = result.perks.slice();
+            currentState.addons = result.addons.slice();
+            finishCardPhase();
+         }
+      });
+   }
+
    function doCard44Blackjack()
    {
       if (!currentState || !window.CasinoCards || !window.BlackjackReward) return;
@@ -10553,9 +10850,12 @@ D.騎士
       isActive = false;
       dragInfo = null;
       document.getElementById('card43ImmunityOverlay')?.remove();
+      document.getElementById('card47SawOverlay')?.remove();
       document.getElementById('starPlatinumOverlay')?.remove();
       window.WorldStopEffects?.disposeAll();
       window.BanPickCard?.disposeAll();
+      window.KillerOrNot?.disposeAll();
+      window.SawChainTrial?.disposeAll();
       window.CasinoCards?.disposeAll();
       window.BlackjackReward?.disposeAll();
    }
