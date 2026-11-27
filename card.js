@@ -2284,9 +2284,9 @@
       {
          id: 'card38',
          zh: '生死時速',
-         target: 'slot-perk',
+         target: 'slot-addon-perk',
          colorType: 'minigame',
-         summary: '每輪從 4 個 2–5 分技能中選 1 個，獨立計時 1 秒；超時會在原視窗顯示「失敗」，按兩次任意按鍵後繼續。',
+         summary: '技能與配件共六輪，每輪從最多 4 個 2–5 分候選中限時 1 秒選 1 個；超時技能重抽 0–2 分、配件重抽 1–2 分，按兩次任意按鍵後繼續。',
          effect:
          {
             type: 'card38_speed_choice',
@@ -9103,39 +9103,45 @@ D.騎士
 
    function doCard38SpeedChoice(slotIndex)
    {
-      const isPerk = slotIndex >= 3 && slotIndex <= 6;
-      if (!isPerk || !currentState || !Array.isArray(currentState.perks)) return false;
+      if (slotIndex < 1 || slotIndex > 6 || !currentState || !Array.isArray(currentState.perks) || !Array.isArray(currentState.addons)) return false;
+      const generation = roundGeneration;
+      const sourceState = currentState;
+      const isCurrent = () => generation === roundGeneration && currentState === sourceState && isActive;
+      const roundOrder = [slotIndex].concat([3, 4, 5, 6, 1, 2].filter(i => i !== slotIndex));
 
-      const preferredPerkIdx = slotIndex - 3;
-      const allPerkIdxs = [0, 1, 2, 3];
-      const roundOrder = [preferredPerkIdx].concat(allPerkIdxs.filter(i => i !== preferredPerkIdx));
-
-      function fillFailedSlot(perkIdx)
+      function roundSlot(index)
       {
-         const currentName = currentState.perks[perkIdx] || null;
-         const lockedPerks = currentState.perks.filter((name, idx) => idx !== perkIdx && !!name);
-         const pool = getPerkNamesByScores([0, 1, 2]).filter(name =>
-            name !== currentName && !lockedPerks.includes(name)
-         );
-         const chosen = getRandomItem(pool);
-         if (chosen) currentState.perks[perkIdx] = chosen;
+         return {isAddon: index <= 2, index: index <= 2 ? index - 1 : index - 3, label: index <= 2 ? '配件' : '技能'};
+      }
+
+      function getPool(slot, scores)
+      {
+         const names = slot.isAddon ? currentState.addons : currentState.perks;
+         const currentName = names[slot.index];
+         const locked = names.filter((name, index) => index !== slot.index && !!name);
+         const pool = slot.isAddon
+            ? getAddonNamesByScoresForKiller(currentState.killerKey, scores)
+            : getPerkNamesByScores(scores);
+         return pool.filter(name => name !== currentName && !locked.includes(name));
+      }
+
+      function fillFailedSlot(slot)
+      {
+         const chosen = getRandomItem(getPool(slot, slot.isAddon ? [1, 2] : [0, 1, 2]));
+         if (chosen) (slot.isAddon ? currentState.addons : currentState.perks)[slot.index] = chosen;
       }
 
       function runRound(roundIdx)
       {
+         if (!isCurrent()) return;
          if (roundIdx >= roundOrder.length)
          {
             finishCardPhase();
             return;
          }
 
-         const perkIdx = roundOrder[roundIdx];
-         const currentName = currentState.perks[perkIdx] || null;
-         const lockedPerks = currentState.perks.filter((name, idx) => idx !== perkIdx && !!name);
-
-         const highPoolBase = getPerkNamesByScores([2, 3, 4, 5]).filter(name =>
-            name !== currentName && !lockedPerks.includes(name)
-         );
+         const slot = roundSlot(roundOrder[roundIdx]);
+         const highPoolBase = getPool(slot, [2, 3, 4, 5]);
 
          const currentChoices = pickDistinctRandom(highPoolBase, 4);
          if (!currentChoices.length)
@@ -9154,7 +9160,7 @@ D.騎士
          panel.style.cssText = 'width:min(920px,calc(100vw - 24px));background:linear-gradient(180deg,#1c202c,#141823);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,0.5);';
 
          const title = document.createElement('div');
-         title.textContent = `第 ${roundIdx + 1} / 4 輪：1 秒內選 1 個技能`;
+         title.textContent = `第 ${roundIdx + 1} / ${roundOrder.length} 輪：1 秒內選 1 個${slot.label}`;
          title.style.cssText = 'font-size:20px;font-weight:800;margin-bottom:6px;color:#fff;';
 
          const timerEl = document.createElement('div');
@@ -9170,11 +9176,11 @@ D.騎士
 
          const hint = document.createElement('div');
          hint.style.cssText = 'font-size:13px;color:#c8d0e5;margin-bottom:14px;';
-         hint.textContent = '1 秒內選 1 個技能；超時會顯示「失敗」，按兩次任意按鍵繼續。';
+         hint.textContent = `1 秒內選 1 個${slot.label}；超時會顯示「失敗」，按兩次任意按鍵繼續。`;
 
          const slotHint = document.createElement('div');
          slotHint.style.cssText = 'font-size:12px;color:#8fa3cf;margin-bottom:14px;';
-         slotHint.textContent = `本輪替換技能欄位：${perkIdx + 1}`;
+         slotHint.textContent = `本輪替換${slot.label}欄位：${slot.index + 1}`;
 
          const grid = document.createElement('div');
          grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;';
@@ -9207,6 +9213,7 @@ D.騎士
 
          function showFailure()
          {
+            if (!isCurrent()) { cleanup(); return; }
             if (done) return;
             done = true;
             stopTimers();
@@ -9227,6 +9234,7 @@ D.騎士
             let presses = 0;
             continueHandler = (event) =>
             {
+               if (!isCurrent()) { cleanup(); return; }
                // Prevent a Space/Enter press from also producing a button click.
                event.preventDefault();
                event.stopImmediatePropagation();
@@ -9238,7 +9246,7 @@ D.騎士
                   return;
                }
                cleanup();
-               fillFailedSlot(perkIdx);
+               fillFailedSlot(slot);
                runRound(roundIdx + 1);
             };
             document.addEventListener('click', continueHandler, true);
@@ -9247,6 +9255,7 @@ D.騎士
 
          function applyChoice(name)
          {
+            if (!isCurrent()) { cleanup(); return; }
             if (done) return;
             if (performance.now() - startedAt >= 1100)
             {
@@ -9255,7 +9264,7 @@ D.騎士
             }
             done = true;
             cleanup();
-            currentState.perks[perkIdx] = name;
+            (slot.isAddon ? currentState.addons : currentState.perks)[slot.index] = name;
             runRound(roundIdx + 1);
          }
 
@@ -9264,8 +9273,8 @@ D.騎士
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.style.cssText = 'padding:10px;border-radius:12px;background:#202633;border:1px solid rgba(255,255,255,0.1);color:#fff;text-align:left;min-height:132px;';
-            const zh = getPerkZh(name) || name;
-            const img = getPerkImg(name);
+            const zh = (slot.isAddon ? getAddonZh(name) : getPerkZh(name)) || name;
+            const img = slot.isAddon ? getAddonImg(name) : getPerkImg(name);
             btn.innerHTML = `
         <div style="display:flex;gap:10px;align-items:center;">
           <div style="width:54px;height:54px;border-radius:10px;background:#0e121d;border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
@@ -9287,6 +9296,7 @@ D.騎士
          const startedAt = performance.now();
          secondTimerId = setInterval(() =>
          {
+            if (!isCurrent()) { cleanup(); return; }
             remain = Math.max(0, 1 - (performance.now() - startedAt) / 1000);
             if (remain < 0) remain = 0;
             timerEl.textContent = `剩餘時間：${remain.toFixed(1)} 秒`;
@@ -10851,6 +10861,8 @@ D.騎士
       dragInfo = null;
       document.getElementById('card43ImmunityOverlay')?.remove();
       document.getElementById('card47SawOverlay')?.remove();
+      document.getElementById('card38ReadyOverlay')?.remove();
+      document.getElementById('card38SpeedChoiceOverlay')?.remove();
       document.getElementById('starPlatinumOverlay')?.remove();
       window.WorldStopEffects?.disposeAll();
       window.BanPickCard?.disposeAll();
