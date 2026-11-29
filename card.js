@@ -1,3 +1,132 @@
+/* BEGIN MERGED: alien-jumpscare.js */
+
+(() => {
+
+ 'use strict';
+
+ const SOUND_ENABLED=true;
+
+ let active=null;
+
+ const clips={alien:{name:'異形',file:'xenomorph_jumpscare.webm',soundAt:19/30},artist:{name:'藝術家',file:'artist_jumpscare.webm',soundAt:3/30},blight:{name:'枯魔',file:'blight_jumpscare.webm',soundAt:44/30},bubba:{name:'食人魔',file:'cannibal_jumpscare.webm',soundAt:15/30},springtrap:{name:'機械玩偶',file:'springtrap_jumpscare.webm',soundAt:5/30,sound:'jumpscare.mp3',credit:"圖片來源：Five Nights at Frickbear's 3"}};
+
+ function play(kind,trigger,status){
+
+  const clip=clips[kind];
+
+  active?.dispose();
+
+  const overlay=document.createElement('div');overlay.id=kind+'JumpscareOverlay';
+
+  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',clip.name+' jumpscare 測試');
+
+  overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:transparent;';
+
+  const video=document.createElement('video');video.src='./images/effects/'+clip.file;video.muted=true;video.playsInline=true;video.preload='auto';
+
+  video.setAttribute('aria-label',clip.name+' jumpscare');video.style.cssText='display:block;width:100%;height:100%;object-fit:contain;background:transparent;pointer-events:none;';
+
+  const sound=new Audio('./images/effects/'+(clip.sound||'jumpscare.ogg'));sound.preload='auto';sound.volume=.4;
+
+  const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','關閉'+clip.name+'動畫');
+
+  close.style.cssText='position:absolute;right:16px;top:16px;width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;background:#10151fcc;color:#fff;font-size:20px;cursor:pointer;';
+
+  const previousFocus=trigger||document.activeElement,oldOverflow=document.body.style.overflow;
+
+  let disposed=false,timeout,frameCallback=null,visualClosed=false,soundStarted=false,soundFailed=false;
+
+  const instance={dispose(){
+
+   if(disposed)return;disposed=true;clearTimeout(timeout);
+
+   document.removeEventListener('keydown',onKey,true);
+
+   finishVisual();sound.pause();sound.removeAttribute('src');sound.load();
+
+   if(active===instance)active=null;
+
+  }};
+
+  function finishVisual(){
+
+   if(visualClosed)return;visualClosed=true;clearTimeout(timeout);
+
+   if(frameCallback!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameCallback);
+
+   video.pause();video.removeAttribute('src');video.load();overlay.remove();
+
+   document.body.style.overflow=oldOverflow;
+
+   if(previousFocus?.isConnected)previousFocus.focus();
+
+  }
+
+  function audioFailed(){if(disposed)return;soundFailed=true;if(status)status.textContent='音效無法播放，請確認音效檔已上傳。';if(visualClosed)instance.dispose();}
+
+  function maybeSound(mediaTime){
+
+   if(!SOUND_ENABLED||disposed||visualClosed||soundStarted||mediaTime+.0005<clip.soundAt)return;
+
+   soundStarted=true;sound.currentTime=0;
+
+   try{const playing=sound.play();if(playing?.catch)playing.catch(audioFailed);}catch(error){audioFailed();}
+
+  }
+
+  function watchSoundFrame(){
+
+   if(disposed||visualClosed||!video.requestVideoFrameCallback)return;
+
+   frameCallback=video.requestVideoFrameCallback((now,frame)=>{maybeSound(frame.mediaTime);if(!soundStarted)watchSoundFrame();});
+
+  }
+
+  video.ontimeupdate=()=>{if(!video.requestVideoFrameCallback)maybeSound(video.currentTime);};
+
+  sound.onended=()=>{if(visualClosed)instance.dispose();};sound.onerror=audioFailed;
+
+  function onKey(event){if(event.key==='Escape'){event.preventDefault();event.stopPropagation();instance.dispose();}}
+
+  function failed(){if(disposed)return;if(status)status.textContent='無法播放'+clip.name+'動畫，請確認影片檔已放入 images/effects。';instance.dispose();}
+
+  close.onclick=()=>instance.dispose();video.onended=()=>{finishVisual();if(!soundStarted||soundFailed||sound.ended)instance.dispose();};video.onerror=failed;
+
+  overlay.append(video,close);
+
+  if(clip.credit){
+
+   const credit=document.createElement('div');credit.textContent=clip.credit;
+
+   credit.style.cssText='position:absolute;left:12px;bottom:12px;color:#fff;font:italic 12px/1.5 Arial,"Microsoft JhengHei",sans-serif;text-shadow:0 1px 3px #000,0 0 5px #000;pointer-events:none;';
+
+   overlay.appendChild(credit);
+
+  }
+
+  document.body.appendChild(overlay);document.body.style.overflow='hidden';
+
+  document.addEventListener('keydown',onKey,true);active=instance;
+
+  if(status)status.textContent='';close.focus();
+
+  timeout=setTimeout(()=>{if(!disposed&&video.readyState<2)failed();},8000);
+
+  watchSoundFrame();
+
+  try{const playing=video.play();if(playing?.catch)playing.catch(failed);}catch(error){failed();}
+
+  return instance;
+
+ }
+
+ const killerClips={'The Xenomorph':'alien','The Artist':'artist','The Blight':'blight','The Animatronic':'springtrap','The Cannibal':'bubba'};
+
+ window.DbdJumpscare={playBubba:(trigger,status)=>play('bubba',trigger,status),playForKiller:(key,trigger)=>killerClips[key]?play(killerClips[key],trigger):null,playAlien:(trigger,status)=>play('alien',trigger,status),playArtist:(trigger,status)=>play('artist',trigger,status),playBlight:(trigger,status)=>play('blight',trigger,status),disposeAll:()=>active?.dispose()};
+
+})();
+
+/* END MERGED: alien-jumpscare.js */
 /* BEGIN MERGED: saw-chain-trial.js */
 (() => {
  'use strict';
@@ -79,7 +208,8 @@
    if(status!=='playing')throw new Error('猜測已結束');
    if(!eligible.includes(key)||history.some(r=>r.key===key))throw new Error('請選擇尚未猜過的殺手');
    const values=metadata[key],target=metadata[secret];
-   const result={key,values,matches:['gender','speed','licensed','difficulty','date'].map(f=>f==='gender'?genderMatches(values[f],target[f]):values[f]===target[f]),direction:values.date===target.date?'':values.date<target.date?'↑':'↓'};
+
+   const result={key,values,matches:['gender','speed','licensed','difficulty','date'].map(f=>f==='gender'?genderMatches(values[f],target[f]):values[f]===target[f]),direction:values.date===target.date?'':values.date>target.date?'↑':'↓'};
    history.push(result);
    if(key===secret)status='won';else if(history.length===5)status='lost';
    return result;
@@ -88,6 +218,8 @@
    if(status!=='won')throw new Error('尚未猜中');if(reward)return reward;
    let pool=[...new Set(history.flatMap(r=>ownPerks(perks,r.key)))];
    if(history.length===1)pool.push(...pick(Object.keys(perks).filter(k=>perks[k].score>=4&&perks[k].score<=5&&!pool.includes(k)),3,rng));
+
+   pool.push(...pick(Object.keys(perks).filter(k=>perks[k].score>=3&&perks[k].score<=4&&!pool.includes(k)),Math.max(0,18-pool.length),rng));
    reward={budget:7-history.length,perks:pool,addons:pick(Object.keys(addons).filter(k=>addons[k].killer===state.killerKey),8-history.length,rng)};return reward;
   }
   function loss(){
@@ -117,13 +249,16 @@
   .kon-panel{box-sizing:border-box;width:min(1080px,100%);max-height:96dvh;overflow:auto;background:linear-gradient(140deg,#1a202a,#11151d);border:1px solid #46505f;border-radius:20px;padding:24px}
   .kon-panel *{box-sizing:border-box}.kon-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.kon-head h2{margin:0;font-size:25px;letter-spacing:2px}.kon-head span{color:#bbc4d2}
   .kon-row{display:grid;grid-template-columns:104px repeat(4,minmax(0,1fr)) minmax(140px,1.4fr);gap:6px;align-items:center;margin-bottom:12px}.kon-avatar{display:flex;align-items:center;gap:5px;flex-direction:column;text-align:center;font-size:12px}.kon-avatar img{width:64px;height:64px;object-fit:contain;background:#252c37;border-radius:8px}
-  .kon-tile{background:#267c4b;border-radius:6px;min-height:70px;display:flex;align-items:center;justify-content:center;gap:6px;flex-direction:column;padding:7px;color:#fff;text-align:center}.kon-tile.wrong{background:#a43e40}.kon-label{font-size:12px;font-weight:700}.kon-value{font-size:16px;font-weight:700}.kon-mark{font-size:15px;margin-left:6px}.kon-date-line{display:flex;align-items:center;justify-content:center;gap:10px}.kon-date-line .kon-value{font-size:14px}.kon-arrow{font-size:38px;line-height:1;font-weight:900}
+
+  .kon-tile{background:#267c4b;border-radius:6px;min-height:70px;display:flex;align-items:center;justify-content:center;gap:6px;flex-direction:column;padding:7px;color:#fff;text-align:center}.kon-tile.wrong{background:#a43e40}.kon-label{font-size:12px;font-weight:700}.kon-value{font-size:16px;font-weight:700}.kon-mark{font-size:15px;margin-left:6px}.kon-date-line{display:flex;align-items:center;justify-content:center;gap:10px}.kon-date-line .kon-value{font-size:14px}.kon-arrow{font-size:38px;line-height:1;font-weight:900}.kon-direction{display:inline-flex;flex-direction:row;align-items:center;gap:5px}.kon-direction-label{font-size:11px;line-height:1.2;font-weight:400;white-space:nowrap}
   .kon-action{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}.kon-button{border:1px solid #718199;border-radius:9px;padding:11px 22px;background:#273448;color:#fff;font:inherit;cursor:pointer;min-height:44px}.kon-button.primary{border:0;border-radius:30px;background:#d9dde5;color:#1c2330;min-width:190px;font-weight:700}.kon-button:disabled{opacity:.4;cursor:default}.kon-button:focus-visible,.kon-option:focus-visible{outline:3px solid #85b7ff;outline-offset:3px}
   .kon-picker{background:#222c3a;border-radius:12px;padding:18px;margin-top:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.kon-picker input,.kon-picker select{min-width:0;background:#121a27;color:#fff;border:1px solid #61718a;border-radius:7px;padding:11px;font:inherit;flex:1}.kon-picker label{width:100%}.kon-message{text-align:center;padding:20px 0;color:#c4cfdf}.kon-error{color:#ff9298;min-height:22px;text-align:center;margin-top:10px}.kon-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.kon-option{background:#202c3d;color:#fff;border:1px solid #586a84;border-radius:9px;padding:8px;cursor:pointer;font:inherit;min-width:0}.kon-option img{width:100%;height:64px;object-fit:contain}.kon-option span{display:block;font-size:12px;margin-top:5px}.kon-option.active{outline:2px solid #a9c9f6;background:#344b68}.kon-option:disabled{opacity:.4;cursor:default}.kon-candidates{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:18px}.kon-caption{margin:18px 0 10px;color:#c4cfdf}.kon-result{text-align:center;font-size:23px;margin:22px 0}
-  .kon-panel.kon-picker-mode{width:min(800px,100%);height:min(720px,96dvh);display:flex;flex-direction:column;overflow:hidden}.kon-picker-mode .kon-head{flex-shrink:0}.kon-search{flex-shrink:0;width:100%;min-width:0;border:1px solid #526079;background:#111824;border-radius:9px;padding:13px;color:#fff;font:inherit;margin-bottom:20px}.kon-search:focus-visible{outline:2px solid #a9c9f6;outline-offset:2px}.kon-killer-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:9px;align-content:start;scrollbar-width:thin;scrollbar-color:#708099 #18202c}.kon-killer{position:relative;min-width:0;border:1px solid #445168;background:#202a39;border-radius:10px;padding:8px 4px;color:#f0f2f5;display:flex;align-items:center;flex-direction:column;gap:7px;font:inherit;font-size:12px;min-height:113px;cursor:pointer}.kon-killer img{width:72px;height:72px;object-fit:contain;max-width:100%}.kon-killer:hover:enabled{background:#2b3c52;border-color:#8fabc9}.kon-killer[aria-pressed="true"]{background:#344b68;border:2px solid #b0d3ff;padding:7px 3px}.kon-killer:disabled{opacity:.36;filter:grayscale(1);cursor:default}.kon-killer-tag{position:absolute;top:6px;right:6px;font-size:10px;background:#111824;padding:3px 5px;border-radius:4px}.kon-killer:focus-visible{outline:3px solid #a9c9f6;outline-offset:-3px}.kon-picker-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-shrink:0;padding-top:17px;border-top:1px solid #354155}.kon-selected{font-size:14px;color:#c5d3e5}.kon-empty{grid-column:1/-1;padding:15px;color:#c5d3e5}
+
+  .kon-panel.kon-picker-mode{width:min(800px,100%);height:min(720px,96dvh);display:flex;flex-direction:column;overflow:hidden}.kon-picker-mode .kon-head{flex-shrink:0}.kon-search{flex-shrink:0;width:100%;min-width:0;border:1px solid #526079;background:#111824;border-radius:9px;padding:13px;color:#fff;font:inherit;margin-bottom:20px}.kon-search:focus-visible{outline:2px solid #a9c9f6;outline-offset:2px}.kon-killer-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:9px;align-content:start;scrollbar-width:thin;scrollbar-color:#708099 #18202c}.kon-killer{position:relative;min-width:0;border:1px solid #445168;background:#202a39;border-radius:10px;padding:8px 4px;color:#f0f2f5;display:flex;align-items:center;flex-direction:column;gap:7px;font:inherit;font-size:12px;min-height:113px;cursor:pointer}.kon-killer img{width:72px;height:72px;object-fit:contain;max-width:100%}.kon-killer:hover:enabled{background:#2b3c52;border-color:#8fabc9}.kon-killer[aria-pressed="true"]{background:#344b68;border:2px solid #b0d3ff;padding:7px 3px}.kon-killer:disabled{opacity:.36;filter:grayscale(1);cursor:default}.kon-killer-tag{position:absolute;top:6px;right:6px;font-size:10px;background:#111824;padding:3px 5px;border-radius:4px}.kon-killer:focus-visible{outline:3px solid #a9c9f6;outline-offset:-3px}.kon-picker-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-shrink:0;padding-top:17px;border-top:1px solid #354155}.kon-picker-left{display:flex;align-items:center;flex-wrap:wrap;gap:12px;flex:1;min-width:0}.kon-selected{font-size:14px;color:#c5d3e5}.kon-empty{grid-column:1/-1;padding:15px;color:#c5d3e5}
   @media(max-height:760px) and (min-width:701px){.kon-panel{padding:16px}.kon-head{margin-bottom:14px}.kon-row{margin-bottom:8px}.kon-avatar img{width:48px;height:48px}.kon-tile{min-height:59px}.kon-action{margin-top:14px}}
   @media(max-width:700px){.kon-panel{padding:16px}.kon-head h2{font-size:20px}.kon-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:20px}.kon-avatar{grid-column:1/-1;flex-direction:row;gap:12px}.kon-avatar img{width:42px;height:42px}.kon-tile{min-height:90px;padding:5px 2px}.kon-label{font-size:10px}.kon-value{font-size:12px}.kon-date-line{flex-direction:column;gap:2px}.kon-date-line .kon-value{font-size:10px;overflow-wrap:anywhere}.kon-arrow{font-size:28px}.kon-mark{margin-left:3px;font-size:12px}.kon-slots,.kon-candidates{grid-template-columns:repeat(3,minmax(0,1fr))}.kon-picker{padding:12px}.kon-picker input,.kon-picker select{flex-basis:100%}}
-  @media(max-width:500px){.kon-killer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.kon-picker-footer{flex-wrap:wrap}.kon-selected{width:100%}.kon-picker-footer .kon-button{width:100%}.kon-search{font-size:16px}.kon-head span{font-size:12px}}
+
+  @media(max-width:500px){.kon-picker-left{flex-basis:100%}.kon-killer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.kon-picker-footer{flex-wrap:wrap}.kon-selected{width:100%}.kon-picker-footer .kon-button{width:100%}.kon-search{font-size:16px}.kon-head span{font-size:12px}}
   `;document.head.appendChild(css);
  }
  function open({state,killers,perks,addons,onComplete}){
@@ -132,8 +267,13 @@
   overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','是非對錯');
   const panel=document.createElement('div');panel.className='kon-panel';overlay.appendChild(panel);document.body.appendChild(overlay);
   let picking=game.history.length===0,done=false,selection=null,reward=null,slot={type:'perks',index:0};
+
+  let lossScare=null,lossScarePlayed=false,viewingProgress=false;
+
+  const pickerState={selected:null,search:'',scroll:0};
   const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
-  const instance={dispose(){if(done)return;done=true;overlay.remove();document.body.style.overflow=oldOverflow;instances.delete(instance);}};instances.add(instance);
+
+  const instance={dispose(){if(done)return;done=true;lossScare?.dispose();overlay.remove();document.body.style.overflow=oldOverflow;instances.delete(instance);}};instances.add(instance);
   const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const button=(label,fn,primary=false)=>{const b=document.createElement('button');b.type='button';b.className='kon-button'+(primary?' primary':'');b.textContent=label;b.onclick=fn;return b;};
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -148,23 +288,40 @@
    for(const row of game.history){
     const vals=[row.values.gender==='男'?'男性':row.values.gender==='女'?'女性':row.values.gender,row.values.speed+'m/s',row.values.licensed?'是':'否',['','簡單','中等','困難','極難'][row.values.difficulty],row.values.date.replaceAll('-','/')];
     const item=el('div','kon-row');item.innerHTML=`<div class="kon-avatar"><img src="${escape(killers[row.key].img)}" alt=""><span>${escape(killers[row.key].zh)}</span></div>`;
-    vals.forEach((v,i)=>{const t=el('div','kon-tile'+(row.matches[i]?'':' wrong'));t.setAttribute('aria-label',`${labels[i]}：${v}，${row.matches[i]?'相同':'不同'}${i===4&&row.direction?(row.direction==='↑'?'，答案更晚':'，答案更早'):''}`);t.append(el('div','kon-label',labels[i]));const line=el('div',i===4?'kon-date-line':'');line.appendChild(el('span','kon-value',v));if(i===4&&row.direction)line.appendChild(el('span','kon-arrow',row.direction));else line.appendChild(el('span','kon-mark',row.matches[i]?'✓':'✕'));t.appendChild(line);item.appendChild(t);});history.appendChild(item);
+
+    vals.forEach((v,i)=>{const t=el('div','kon-tile'+(row.matches[i]?'':' wrong'));t.setAttribute('aria-label',`${labels[i]}：${v}，${row.matches[i]?'相同':'不同'}${i===4&&row.direction?(row.direction==='↑'?'，答案更早':'，答案更晚'):''}`);t.append(el('div','kon-label',labels[i]));const line=el('div',i===4?'kon-date-line':'');line.appendChild(el('span','kon-value',v));if(i===4&&row.direction){const direction=el('span','kon-direction');direction.append(el('span','kon-arrow',row.direction),el('span','kon-direction-label',row.direction==='↑'?'更早':'更晚'));line.appendChild(direction);}else line.appendChild(el('span','kon-mark',row.matches[i]?'✓':'✕'));t.appendChild(line);item.appendChild(t);});history.appendChild(item);
    }
+
+   if(!game.history.length)history.appendChild(el('div','kon-message','尚未開始猜測'));
    if(game.status!=='playing'){
     panel.append(el('div','kon-result',`${game.status==='won'?'猜對了！':'猜測結束'} ${killers[game.answer].zh}`));const actions=el('div','kon-action');
-    actions.appendChild(button(game.status==='won'?'選擇更換配置':'確認・更換三招專屬技能',()=>{if(game.status==='won'){reward=game.getReward();selection=createSelection(state,reward);renderReward();}else complete(game.loss());},true));panel.appendChild(actions);return;
+
+    actions.appendChild(button(game.status==='won'?'選擇更換配置':'確認・更換三招專屬技能',()=>{if(game.status==='won'){reward=game.getReward();selection=createSelection(state,reward);renderReward();}else complete(game.loss());},true));panel.appendChild(actions);
+
+    if(game.status==='lost'&&!lossScarePlayed){lossScarePlayed=true;lossScare=window.DbdJumpscare?.playForKiller(game.answer,actions.children[0]);}
+
+    return;
    }
-   const actions=el('div','kon-action');actions.appendChild(button('猜下一個 →',()=>{picking=true;renderGuess();},true));panel.appendChild(actions);
+
+   const actions=el('div','kon-action');actions.appendChild(button(viewingProgress?'返回選擇殺手':'猜下一個 →',()=>{viewingProgress=false;picking=true;renderGuess();},true));panel.appendChild(actions);
   }
   function renderPicker(){
    panel.replaceChildren();panel.classList.add('kon-picker-mode');
    header('選擇殺手',`第 ${game.history.length+1} / 5 次猜測`);
-   const search=el('input','kon-search');search.type='search';search.placeholder='搜尋殺手（中／英／別名）';search.setAttribute('aria-label','搜尋殺手');panel.appendChild(search);
+
+   const search=el('input','kon-search');search.type='search';search.placeholder='搜尋殺手（中／英／別名）';search.setAttribute('aria-label','搜尋殺手');search.value=pickerState.search;panel.appendChild(search);
    const grid=el('div','kon-killer-grid');grid.setAttribute('aria-label','殺手列表');panel.appendChild(grid);
    const footer=el('div','kon-picker-footer'),label=el('div','kon-selected','選擇一名殺手'),error=el('div','kon-error');label.setAttribute('aria-live','polite');error.setAttribute('role','alert');
-   let selected=null;
-   const submit=button('確認猜測 →',()=>{if(!selected)return;try{game.guess(selected);picking=false;renderGuess();}catch(e){error.textContent=e.message;}},true);submit.disabled=true;
-   footer.append(label,submit);panel.append(error,footer);
+
+   let selected=pickerState.selected;
+
+   if(selected)label.textContent='已選擇：'+killers[selected].zh;
+
+   const submit=button('確認猜測 →',()=>{if(!selected)return;try{game.guess(selected);pickerState.selected=null;pickerState.search='';pickerState.scroll=0;viewingProgress=false;picking=false;renderGuess();}catch(e){error.textContent=e.message;}},true);submit.disabled=!selected;
+
+   const progress=button('查看目前進度',()=>{pickerState.selected=selected;pickerState.search=search.value;pickerState.scroll=grid.scrollTop;viewingProgress=true;picking=false;renderGuess();});
+
+   const left=el('div','kon-picker-left');left.append(progress,label);footer.append(left,submit);panel.append(error,footer);
    function fill(resetScroll=false){
     const scroll=resetScroll?0:grid.scrollTop;grid.replaceChildren();const q=search.value.trim().toLowerCase();
     const keys=game.eligible.filter(k=>[k,killers[k].zh,...(killers[k].aliases||[])].join(' ').toLowerCase().includes(q));
@@ -177,14 +334,17 @@
     if(!keys.length)grid.appendChild(el('div','kon-empty','沒有符合的殺手'));
     grid.scrollTop=scroll;
    }
-   search.oninput=()=>fill(true);fill();search.focus();
+
+   search.oninput=()=>fill(true);fill();grid.scrollTop=pickerState.scroll;search.focus();
   }
   function renderReward(){
-   panel.replaceChildren();header('猜測成功',`剩餘 ${selection.remaining()} / ${reward.budget} 次更換`);
+
+   panel.replaceChildren();header('猜測成功',`於第 ${game.history.length} 次答對｜可更換次數 ${reward.budget}｜目前剩餘更換次數 ${selection.remaining()}`);
    const slots=el('div','kon-slots');for(const type of ['addons','perks'])selection.state[type].forEach((k,i)=>slots.appendChild(option(type,i,k,slot.type===type&&slot.index===i,()=>{slot={type,index:i};renderReward();})));panel.appendChild(slots);
    panel.appendChild(el('div','kon-caption',`${slot.type==='perks'?'技能':'配件'} ${slot.index+1}・選擇候選`));
    const candidates=el('div','kon-candidates'),error=el('div','kon-error');error.setAttribute('role','alert');
-   const initial=state[slot.type][slot.index],choices=[initial,...reward[slot.type].filter(k=>k!==initial)];
+
+   const initial=state[slot.type][slot.index],choices=[initial,...reward[slot.type].filter(k=>k!==initial)].slice(0,slot.type==='perks'?18:undefined);
    for(const key of choices){const b=option(slot.type,slot.index,key,selection.state[slot.type][slot.index]===key,()=>{try{selection.choose(slot.type,slot.index,key);renderReward();}catch(e){error.textContent=e.message;}});if(key===initial)b.appendChild(el('span','','保留原配置'));b.disabled=selection.state[slot.type].some((n,i)=>i!==slot.index&&n===key);candidates.appendChild(b);}
    panel.append(candidates,error);const actions=el('div','kon-action');actions.appendChild(button('確認結果',()=>complete(selection.state),true));panel.appendChild(actions);
   }
@@ -3118,55 +3278,62 @@ D.騎士
    function normalizeForcedCardId(value)
    {
       if (value == null) return null;
-      const raw = String(value).trim();
+
+      const raw = String(value).normalize('NFKC').trim();
       if (!raw) return null;
 
-      const candidates = [];
-      if (/^card\d+$/i.test(raw))
-      {
-         const digits = String(parseInt(raw.replace(/^card/i, ''), 10));
-         if (digits && digits !== 'NaN')
-         {
-            candidates.push('card' + digits);
-            candidates.push('card' + digits.padStart(2, '0'));
-         }
-      }
-      else if (/^\d+$/.test(raw))
-      {
-         const digits = String(parseInt(raw, 10));
-         if (digits && digits !== 'NaN')
-         {
-            candidates.push('card' + digits);
-            candidates.push('card' + digits.padStart(2, '0'));
-         }
-      }
-      else
-      {
-         return null;
-      }
+      const compact = text => String(text || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase();
 
-      for (const id of candidates)
-      {
-         if (CARDS.some(c => c && c.id === id)) return id;
-      }
-      return candidates[0] || null;
+      const named = CARDS.find(card => compact(card.zh) === compact(raw));
+
+      if (named) return named.id;
+
+      const match = raw.match(/^(?:card\s*|#)?0*(\d+)$/i);
+
+      if (!match) return null;
+
+      const number = Number(match[1]);
+
+      return CARDS.find(card => Number(card.id.replace(/^card/i, '')) === number)?.id || null;
    }
 
    function getForcedCards(extraExcludeIds)
    {
-      const exclude = new Set(extraExcludeIds || []);
-      const result = [];
-      const used = new Set();
 
-      (FORCE_DRAW_CARD_IDS || []).forEach((value) =>
+      let settings = window.SlotSettings;
+
+      if (!settings)
+
+      {
+
+         try { settings = JSON.parse(localStorage.getItem('dbd_slot_settings') || '{}'); }
+
+         catch (error) { settings = {}; }
+
+      }
+
+      if (settings?.cardsEnabled === false) return [];
+
+      const values = settings?.fixedCardEnabled ? [settings.fixedCardInput] : FORCE_DRAW_CARD_IDS;
+      const exclude = new Set(extraExcludeIds || []);
+
+      const used = new Set();
+      const result = [];
+
+      for (const value of values || [])
       {
          const id = normalizeForcedCardId(value);
-         if (!id || used.has(id) || exclude.has(id)) return;
-         const found = CARDS.find(c => c.id === id);
-         if (!found) return;
+
+         if (!id || used.has(id) || exclude.has(id)) continue;
+
+         const card = CARDS.find(item => item.id === id);
+
+         if (!card) continue;
          used.add(id);
-         result.push(found);
-      });
+
+         result.push(card);
+
+      }
 
       return result.slice(0, 3);
    }
@@ -10868,6 +11035,8 @@ D.騎士
       window.BanPickCard?.disposeAll();
       window.KillerOrNot?.disposeAll();
       window.SawChainTrial?.disposeAll();
+
+      window.DbdJumpscare?.disposeAll();
       window.CasinoCards?.disposeAll();
       window.BlackjackReward?.disposeAll();
    }
@@ -11273,6 +11442,8 @@ D.騎士
    window.CardSystem = {
       startCardPhase,
       prepareRound,
+
+      refreshReservedCards: () => { if (!isActive && !finishingPhase) prepareRound(); },
       resetRound,
       FORCE_DRAW_CARD_IDS
    };

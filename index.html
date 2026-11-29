@@ -2728,6 +2728,20 @@
               </label>
               <div class="slot-settings-hint">打勾後：特殊卡才會加入卡池；取消打勾則永遠不會抽到。</div>
             </div>
+
+            <div class="slot-settings-section">
+
+              <label class="slot-settings-toggle">
+
+                <input id="ssFixedCard" type="checkbox" />
+
+                <span>指定卡片</span>
+
+              </label>
+
+              <input id="ssFixedCardInput" class="slot-settings-search" type="text" aria-label="指定卡片名稱或編號" placeholder="輸入卡片名稱或編號，例如：是非對錯、48" autocomplete="off" disabled />
+
+            </div>
           </div>
         </div>
       </div>
@@ -2910,7 +2924,7 @@
   <!-- 卡片使用完成音效：把 complet.mp3 放在 index.html 同一層資料夾 -->
   <audio id="cardUseSound" src="./images/other/complet.mp3" preload="auto"></audio>
 
-  <script src="card.js?v=20261019-merge1"></script>
+  <script src="card.js?v=20261129-jumpscare-names1"></script>
   <script>
 /* BEGIN MERGED: slot-hover.js */
 (function()
@@ -3106,6 +3120,10 @@
             allowedPerks: null, // array of perk keys (when enabled)
             cardsEnabled: true,
             specialCardsEnabled: true,
+
+            fixedCardEnabled: false,
+
+            fixedCardInput: '',
          };
 
          function load()
@@ -3156,6 +3174,10 @@
 
          const elDisableCards = document.getElementById('ssDisableCards');
          const elEnableSpecial = document.getElementById('ssEnableSpecialCards');
+
+         const elFixedCard = document.getElementById('ssFixedCard');
+
+         const elFixedCardInput = document.getElementById('ssFixedCardInput');
 
          function setHidden(node, hidden)
          {
@@ -3285,6 +3307,10 @@
             if (elDisableCards) elDisableCards.checked = (window.SlotSettings.cardsEnabled === false);
             if (elEnableSpecial) elEnableSpecial.checked = !!window.SlotSettings.specialCardsEnabled;
 
+            if (elFixedCard) { elFixedCard.checked = !!window.SlotSettings.fixedCardEnabled; elFixedCard.disabled = window.SlotSettings.cardsEnabled === false; }
+
+            if (elFixedCardInput) { elFixedCardInput.value = window.SlotSettings.fixedCardInput || ''; elFixedCardInput.disabled = !window.SlotSettings.fixedCardEnabled || window.SlotSettings.cardsEnabled === false; }
+
             setHidden(elLockKillerPanel, !window.SlotSettings.lockKiller);
             setHidden(elCustomPerksPanel, !window.SlotSettings.customPerksEnabled);
 
@@ -3404,6 +3430,32 @@
                syncUIFromSettings();
             });
          }
+
+         if (elFixedCard) elFixedCard.addEventListener('change', () =>
+
+         {
+
+            window.SlotSettings.fixedCardEnabled = !!elFixedCard.checked;
+
+            save();
+
+            syncUIFromSettings();
+
+            window.CardSystem?.refreshReservedCards?.();
+
+         });
+
+         if (elFixedCardInput) elFixedCardInput.addEventListener('input', () =>
+
+         {
+
+            window.SlotSettings.fixedCardInput = elFixedCardInput.value;
+
+            save();
+
+            window.CardSystem?.refreshReservedCards?.();
+
+         });
       })();
 
       const rewardRowObserver = new MutationObserver(() =>
