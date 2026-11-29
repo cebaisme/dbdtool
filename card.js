@@ -5557,6 +5557,14 @@ D.騎士
 
          cardEl.appendChild(header);
          cardEl.appendChild(summary);
+         if (card.id === 'card48')
+         {
+            const sponsor = document.createElement('div');
+            sponsor.className = 'slot-card-sponsor';
+            sponsor.textContent = '感謝卡每克的贊助';
+            sponsor.style.cssText = 'color:#5b4788;font-size:12px;line-height:1.4;margin-top:6px;';
+            cardEl.appendChild(sponsor);
+         }
          cardEl.appendChild(footer);
 
          cardEl.addEventListener('dragstart', (e) =>
