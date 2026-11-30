@@ -1,131 +1,93 @@
 /* BEGIN MERGED: alien-jumpscare.js */
-
 (() => {
-
  'use strict';
-
  const SOUND_ENABLED=true;
-
  let active=null;
-
- const clips={alien:{name:'異形',file:'xenomorph_jumpscare.webm',soundAt:19/30},artist:{name:'藝術家',file:'artist_jumpscare.webm',soundAt:3/30},blight:{name:'枯魔',file:'blight_jumpscare.webm',soundAt:44/30},bubba:{name:'食人魔',file:'cannibal_jumpscare.webm',soundAt:15/30},springtrap:{name:'機械玩偶',file:'springtrap_jumpscare.webm',soundAt:5/30,sound:'jumpscare.mp3',credit:"圖片來源：Five Nights at Frickbear's 3"}};
-
+ const clips={alien:{name:'異形',file:'xenomorph_jumpscare.webm',soundAt:19/30},artist:{name:'藝術家',file:'artist_jumpscare.webm',soundAt:3/30},blight:{name:'枯魔',file:'blight_jumpscare.webm',soundAt:44/30},bubba:{name:'食人魔',file:'cannibal_jumpscare.webm',soundAt:15/30},chucky:{name:'恰吉',file:'chucky_jumpscare.webm',soundAt:30/60},demogorgon:{name:'魔神',file:'demogorgon_jumpscare.webm',soundAt:19/60,entries:[{at:84/60,file:'demogorgon_roar.mp3'}]},deathslinger:{name:'死亡槍手',file:'deathslinger_jumpscare.webm',entries:[{at:9/60,file:'deathslinger_projectile.mp3'}],soundAt:59/60,breathAt:59/60,breaths:['deathslinger_breathing2.ogg?v=20261130-laugh1']},clown:{name:'小丑',file:'clown_jumpscare.webm',soundAt:44/60,sound:'clown_jumpscare.ogg',stopSoundWithVideo:true,soundEndLead:.1},springtrap:{name:'機械玩偶',file:'springtrap_jumpscare.webm',soundAt:5/30,sound:'jumpscare.mp3',credit:"圖片來源：Five Nights at Frickbear's 3"}};
  function play(kind,trigger,status){
-
   const clip=clips[kind];
-
   active?.dispose();
-
   const overlay=document.createElement('div');overlay.id=kind+'JumpscareOverlay';
-
   overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',clip.name+' jumpscare 測試');
-
   overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:transparent;';
-
   const video=document.createElement('video');video.src='./images/effects/'+clip.file;video.muted=true;video.playsInline=true;video.preload='auto';
-
   video.setAttribute('aria-label',clip.name+' jumpscare');video.style.cssText='display:block;width:100%;height:100%;object-fit:contain;background:transparent;pointer-events:none;';
-
   const sound=new Audio('./images/effects/'+(clip.sound||'jumpscare.ogg'));sound.preload='auto';sound.volume=.4;
-
+  const breathing=clip.breaths?new Audio('./images/effects/'+clip.breaths[Math.floor(Math.random()*clip.breaths.length)]):null;
+  if(breathing){breathing.preload='auto';breathing.volume=.4;}
+  const entries=(clip.entries||[]).map(cue=>{
+   const audio=new Audio('./images/effects/'+cue.file);audio.preload='auto';audio.volume=.4;
+   return {...cue,audio,started:false,failed:false};
+  });
   const close=document.createElement('button');close.type='button';close.textContent='✕';close.setAttribute('aria-label','關閉'+clip.name+'動畫');
-
   close.style.cssText='position:absolute;right:16px;top:16px;width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;background:#10151fcc;color:#fff;font-size:20px;cursor:pointer;';
-
   const previousFocus=trigger||document.activeElement,oldOverflow=document.body.style.overflow;
-
-  let disposed=false,timeout,frameCallback=null,visualClosed=false,soundStarted=false,soundFailed=false;
-
+  let disposed=false,timeout,frameCallback=null,visualClosed=false,soundStarted=false,soundFailed=false,breathStarted=false,breathFailed=false;
   const instance={dispose(){
-
    if(disposed)return;disposed=true;clearTimeout(timeout);
-
    document.removeEventListener('keydown',onKey,true);
-
    finishVisual();sound.pause();sound.removeAttribute('src');sound.load();
-
+   if(breathing){breathing.pause();breathing.removeAttribute('src');breathing.load();}
+   for(const cue of entries){cue.audio.pause();cue.audio.removeAttribute('src');cue.audio.load();}
    if(active===instance)active=null;
-
   }};
-
   function finishVisual(){
-
    if(visualClosed)return;visualClosed=true;clearTimeout(timeout);
-
    if(frameCallback!==null&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameCallback);
-
    video.pause();video.removeAttribute('src');video.load();overlay.remove();
-
    document.body.style.overflow=oldOverflow;
-
    if(previousFocus?.isConnected)previousFocus.focus();
-
   }
-
-  function audioFailed(){if(disposed)return;soundFailed=true;if(status)status.textContent='音效無法播放，請確認音效檔已上傳。';if(visualClosed)instance.dispose();}
-
+  function finishAudio(){
+   if(visualClosed&&(!soundStarted||soundFailed||sound.ended)&&(!breathStarted||breathFailed||breathing?.ended)&&entries.every(cue=>!cue.started||cue.failed||cue.audio.ended))instance.dispose();
+  }
+  function audioFailed(){if(disposed)return;soundFailed=true;if(status)status.textContent='音效無法播放，請確認音效檔已上傳。';finishAudio();}
+  function breathingFailed(){if(disposed)return;breathFailed=true;finishAudio();}
+  function entryAudioFailed(cue){if(disposed)return;cue.failed=true;finishAudio();}
   function maybeSound(mediaTime){
-
+   if(disposed||visualClosed)return;
+   for(const cue of entries){
+    if(!SOUND_ENABLED||cue.started||mediaTime+.0005<cue.at)continue;
+    cue.started=true;cue.audio.currentTime=0;
+    try{const playing=cue.audio.play();if(playing?.catch)playing.catch(()=>entryAudioFailed(cue));}catch(error){entryAudioFailed(cue);}
+   }
+   if(SOUND_ENABLED&&breathing&&!breathStarted&&mediaTime+.0005>=clip.breathAt){
+    breathStarted=true;breathing.currentTime=0;
+    try{const playing=breathing.play();if(playing?.catch)playing.catch(breathingFailed);}catch(error){breathingFailed();}
+   }
+   if(clip.soundEndLead&&Number.isFinite(video.duration)&&mediaTime+.0005>=video.duration-clip.soundEndLead){sound.pause();return;}
    if(!SOUND_ENABLED||disposed||visualClosed||soundStarted||mediaTime+.0005<clip.soundAt)return;
-
    soundStarted=true;sound.currentTime=0;
-
    try{const playing=sound.play();if(playing?.catch)playing.catch(audioFailed);}catch(error){audioFailed();}
-
   }
-
   function watchSoundFrame(){
-
    if(disposed||visualClosed||!video.requestVideoFrameCallback)return;
-
-   frameCallback=video.requestVideoFrameCallback((now,frame)=>{maybeSound(frame.mediaTime);if(!soundStarted)watchSoundFrame();});
-
+   frameCallback=video.requestVideoFrameCallback((now,frame)=>{maybeSound(frame.mediaTime);if(!soundStarted||clip.soundEndLead||(breathing&&!breathStarted)||entries.some(cue=>!cue.started))watchSoundFrame();});
   }
-
   video.ontimeupdate=()=>{if(!video.requestVideoFrameCallback)maybeSound(video.currentTime);};
-
-  sound.onended=()=>{if(visualClosed)instance.dispose();};sound.onerror=audioFailed;
-
+  sound.onended=finishAudio;sound.onerror=audioFailed;
+  if(breathing){breathing.onended=finishAudio;breathing.onerror=breathingFailed;}
+  for(const cue of entries){cue.audio.onended=finishAudio;cue.audio.onerror=()=>entryAudioFailed(cue);}
   function onKey(event){if(event.key==='Escape'){event.preventDefault();event.stopPropagation();instance.dispose();}}
-
   function failed(){if(disposed)return;if(status)status.textContent='無法播放'+clip.name+'動畫，請確認影片檔已放入 images/effects。';instance.dispose();}
-
-  close.onclick=()=>instance.dispose();video.onended=()=>{finishVisual();if(!soundStarted||soundFailed||sound.ended)instance.dispose();};video.onerror=failed;
-
+  close.onclick=()=>instance.dispose();video.onended=()=>{finishVisual();if(clip.stopSoundWithVideo)instance.dispose();else finishAudio();};video.onerror=failed;
   overlay.append(video,close);
-
   if(clip.credit){
-
    const credit=document.createElement('div');credit.textContent=clip.credit;
-
    credit.style.cssText='position:absolute;left:12px;bottom:12px;color:#fff;font:italic 12px/1.5 Arial,"Microsoft JhengHei",sans-serif;text-shadow:0 1px 3px #000,0 0 5px #000;pointer-events:none;';
-
    overlay.appendChild(credit);
-
   }
-
   document.body.appendChild(overlay);document.body.style.overflow='hidden';
-
   document.addEventListener('keydown',onKey,true);active=instance;
-
   if(status)status.textContent='';close.focus();
-
   timeout=setTimeout(()=>{if(!disposed&&video.readyState<2)failed();},8000);
-
   watchSoundFrame();
-
   try{const playing=video.play();if(playing?.catch)playing.catch(failed);}catch(error){failed();}
-
   return instance;
-
  }
-
- const killerClips={'The Xenomorph':'alien','The Artist':'artist','The Blight':'blight','The Animatronic':'springtrap','The Cannibal':'bubba'};
-
+ const killerClips={'The Xenomorph':'alien','The Artist':'artist','The Blight':'blight','The Animatronic':'springtrap','The Cannibal':'bubba','The Good Guy':'chucky','The Clown':'clown','The Deathslinger':'deathslinger','The Demogorgon':'demogorgon'};
  window.DbdJumpscare={playBubba:(trigger,status)=>play('bubba',trigger,status),playForKiller:(key,trigger)=>killerClips[key]?play(killerClips[key],trigger):null,playAlien:(trigger,status)=>play('alien',trigger,status),playArtist:(trigger,status)=>play('artist',trigger,status),playBlight:(trigger,status)=>play('blight',trigger,status),disposeAll:()=>active?.dispose()};
-
 })();
-
 /* END MERGED: alien-jumpscare.js */
 /* BEGIN MERGED: saw-chain-trial.js */
 (() => {
