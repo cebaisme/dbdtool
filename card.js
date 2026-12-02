@@ -3,7 +3,7 @@
  'use strict';
  const SOUND_ENABLED=true;
  let active=null;
- const clips={alien:{name:'異形',file:'xenomorph_jumpscare.webm',soundAt:19/30},artist:{name:'藝術家',file:'artist_jumpscare.webm',soundAt:3/30},blight:{name:'枯魔',file:'blight_jumpscare.webm',soundAt:44/30},bubba:{name:'食人魔',file:'cannibal_jumpscare.webm',soundAt:15/30},chucky:{name:'恰吉',file:'chucky_jumpscare.webm',soundAt:30/60},demogorgon:{name:'魔神',file:'demogorgon_jumpscare.webm',soundAt:19/60,entries:[{at:84/60,file:'demogorgon_roar.mp3'}]},deathslinger:{name:'死亡槍手',file:'deathslinger_jumpscare.webm',entries:[{at:9/60,file:'deathslinger_projectile.mp3'}],soundAt:59/60,breathAt:59/60,breaths:['deathslinger_breathing2.ogg?v=20261130-laugh1']},clown:{name:'小丑',file:'clown_jumpscare.webm',soundAt:44/60,sound:'clown_jumpscare.ogg',stopSoundWithVideo:true,soundEndLead:.1},springtrap:{name:'機械玩偶',file:'springtrap_jumpscare.webm',soundAt:5/30,sound:'jumpscare.mp3',credit:"圖片來源：Five Nights at Frickbear's 3"}};
+ const clips={alien:{name:'異形',file:'xenomorph_jumpscare.webm',soundAt:19/30},artist:{name:'藝術家',file:'artist_jumpscare.webm',soundAt:3/30},blight:{name:'枯魔',file:'blight_jumpscare.webm',soundAt:44/30},bubba:{name:'食人魔',file:'cannibal_jumpscare.webm',soundAt:15/30},chucky:{name:'恰吉',file:'chucky_jumpscare.webm',soundAt:30/60},doctor:{name:'醫生',file:'doctor_jumpscare.webm',soundAt:0,sound:'doctor_jumpscare.mp3'},demogorgon:{name:'魔神',file:'demogorgon_jumpscare.webm',soundAt:19/60,entries:[{at:84/60,file:'demogorgon_roar.mp3'}]},deathslinger:{name:'死亡槍手',file:'deathslinger_jumpscare.webm',entries:[{at:9/60,file:'deathslinger_projectile.mp3'}],soundAt:59/60,breathAt:59/60,breaths:['deathslinger_breathing2.ogg?v=20261130-laugh1']},clown:{name:'小丑',file:'clown_jumpscare.webm',soundAt:44/60,sound:'clown_jumpscare.ogg',stopSoundWithVideo:true,soundEndLead:.1},springtrap:{name:'機械玩偶',file:'springtrap_jumpscare.webm',soundAt:5/30,sound:'jumpscare.mp3',credit:"圖片來源：Five Nights at Frickbear's 3"}};
  function play(kind,trigger,status){
   const clip=clips[kind];
   active?.dispose();
@@ -85,7 +85,7 @@
   try{const playing=video.play();if(playing?.catch)playing.catch(failed);}catch(error){failed();}
   return instance;
  }
- const killerClips={'The Xenomorph':'alien','The Artist':'artist','The Blight':'blight','The Animatronic':'springtrap','The Cannibal':'bubba','The Good Guy':'chucky','The Clown':'clown','The Deathslinger':'deathslinger','The Demogorgon':'demogorgon'};
+ const killerClips={'The Xenomorph':'alien','The Artist':'artist','The Blight':'blight','The Animatronic':'springtrap','The Cannibal':'bubba','The Good Guy':'chucky','The Clown':'clown','The Deathslinger':'deathslinger','The Demogorgon':'demogorgon','The Doctor':'doctor'};
  window.DbdJumpscare={playBubba:(trigger,status)=>play('bubba',trigger,status),playForKiller:(key,trigger)=>killerClips[key]?play(killerClips[key],trigger):null,playAlien:(trigger,status)=>play('alien',trigger,status),playArtist:(trigger,status)=>play('artist',trigger,status),playBlight:(trigger,status)=>play('blight',trigger,status),disposeAll:()=>active?.dispose()};
 })();
 /* END MERGED: alien-jumpscare.js */
